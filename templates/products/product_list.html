@@ -1,0 +1,252 @@
+{% extends 'base.html' %}
+
+{% block title %}Explore Products | KalaSetu{% endblock %}
+
+{% block content %}
+
+<div class="container py-5">
+
+    <div class="text-center mb-5">
+        <h1>Explore Handmade Products</h1>
+        <p class="text-muted">
+            Discover unique handicrafts made by talented local artisans.
+        </p>
+    </div>
+
+    <!-- Search and Filters -->
+    <form method="GET" class="card shadow-sm p-4 mb-5">
+
+        <div class="row g-3">
+
+            <div class="col-md-4">
+                <label class="form-label">Search Products</label>
+                <input
+                    type="text"
+                    name="q"
+                    class="form-control"
+                    placeholder="Search handicrafts..."
+                    value="{{ search_query }}"
+                >
+            </div>
+
+            <div class="col-md-2">
+                <label class="form-label">Category</label>
+
+                <select name="category" class="form-select">
+                    <option value="">All Categories</option>
+
+                    {% for category in categories %}
+                        <option
+                            value="{{ category.id }}"
+                            {% if selected_category == category.id|stringformat:"s" %}
+                                selected
+                            {% endif %}
+                        >
+                            {{ category.name }}
+                        </option>
+                    {% endfor %}
+
+                </select>
+            </div>
+
+            <div class="col-md-2">
+                <label class="form-label">Minimum Price</label>
+                <input
+                    type="number"
+                    name="min_price"
+                    class="form-control"
+                    min="0"
+                    step="0.01"
+                    value="{{ min_price }}"
+                    placeholder="₹ Minimum"
+                >
+            </div>
+
+            <div class="col-md-2">
+                <label class="form-label">Maximum Price</label>
+                <input
+                    type="number"
+                    name="max_price"
+                    class="form-control"
+                    min="0"
+                    step="0.01"
+                    value="{{ max_price }}"
+                    placeholder="₹ Maximum"
+                >
+            </div>
+
+            <div class="col-md-2">
+                <label class="form-label">Sort By</label>
+
+                <select name="sort" class="form-select">
+                    <option value="newest" {% if sort_by == 'newest' %}selected{% endif %}>
+                        Newest
+                    </option>
+
+                    <option value="oldest" {% if sort_by == 'oldest' %}selected{% endif %}>
+                        Oldest
+                    </option>
+
+                    <option value="price_low" {% if sort_by == 'price_low' %}selected{% endif %}>
+                        Price: Low to High
+                    </option>
+
+                    <option value="price_high" {% if sort_by == 'price_high' %}selected{% endif %}>
+                        Price: High to Low
+                    </option>
+
+                    <option value="name" {% if sort_by == 'name' %}selected{% endif %}>
+                        Name: A to Z
+                    </option>
+                </select>
+            </div>
+
+            <div class="col-12 d-flex gap-2">
+                <button type="submit" class="btn btn-dark">
+                    Apply Filters
+                </button>
+
+                <a href="{% url 'product_list' %}" class="btn btn-outline-secondary">
+                    Clear Filters
+                </a>
+            </div>
+
+        </div>
+
+    </form>
+
+
+    <!-- Results Information -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+
+        <h5 class="mb-0">Marketplace Products</h5>
+
+        <span class="text-muted">
+            {{ page_obj.paginator.count }} products found
+        </span>
+
+    </div>
+
+
+    <!-- Product Grid -->
+    <div class="row g-4">
+
+        {% for product in products %}
+
+            <div class="col-md-4 col-lg-3">
+
+                <div class="card h-100 shadow-sm">
+
+                    {% if product.image %}
+
+                        <img
+                            src="{{ product.image.url }}"
+                            class="card-img-top"
+                            alt="{{ product.name }}"
+                            style="height: 220px; object-fit: cover;"
+                        >
+
+                    {% else %}
+
+                        <div class="bg-light text-center py-5">
+                            No Image Available
+                        </div>
+
+                    {% endif %}
+
+                    <div class="card-body d-flex flex-column">
+
+                        <h5 class="card-title">
+                            {{ product.name }}
+                        </h5>
+
+                        <p class="text-muted small mb-2">
+                            {{ product.category.name }}
+                        </p>
+
+                        <h5 class="fw-bold">
+                            ₹{{ product.price }}
+                        </h5>
+
+                        <p class="small text-muted">
+                            Artisan: {{ product.artisan.user.username }}
+                        </p>
+
+                        <a
+                            href="{% url 'product_detail' product.id %}"
+                            class="btn btn-outline-dark btn-sm mt-auto"
+                        >
+                            View Details
+                        </a>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        {% empty %}
+
+            <div class="col-12 text-center py-5">
+
+                <h4>No products found.</h4>
+
+                <p class="text-muted">
+                    Try changing your search or filters.
+                </p>
+
+            </div>
+
+        {% endfor %}
+
+    </div>
+
+
+    <!-- Pagination -->
+    {% if page_obj.has_other_pages %}
+
+        <nav class="mt-5" aria-label="Product pagination">
+
+            <ul class="pagination justify-content-center">
+
+                {% if page_obj.has_previous %}
+
+                    <li class="page-item">
+                        <a
+                            class="page-link"
+                            href="?q={{ search_query|urlencode }}&category={{ selected_category|urlencode }}&min_price={{ min_price|urlencode }}&max_price={{ max_price|urlencode }}&sort={{ sort_by|urlencode }}&page={{ page_obj.previous_page_number }}"
+                        >
+                            Previous
+                        </a>
+                    </li>
+
+                {% endif %}
+
+                <li class="page-item active">
+                    <span class="page-link">
+                        Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}
+                    </span>
+                </li>
+
+                {% if page_obj.has_next %}
+
+                    <li class="page-item">
+                        <a
+                            class="page-link"
+                            href="?q={{ search_query|urlencode }}&category={{ selected_category|urlencode }}&min_price={{ min_price|urlencode }}&max_price={{ max_price|urlencode }}&sort={{ sort_by|urlencode }}&page={{ page_obj.next_page_number }}"
+                        >
+                            Next
+                        </a>
+                    </li>
+
+                {% endif %}
+
+            </ul>
+
+        </nav>
+
+    {% endif %}
+
+</div>
+
+{% endblock %}

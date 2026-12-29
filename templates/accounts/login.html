@@ -1,0 +1,32 @@
+{% extends 'base.html' %} {% block title %}Login | KalaSetu{% endblock %}
+{%block content %}
+
+<div class="container py-5">
+  <div class="row justify-content-center">
+    <div class="col-md-5">
+      <div class="card shadow-sm p-4">
+        <h2 class="mb-4">Welcome Back</h2>
+
+        <form method="POST">
+          {% csrf_token %} {{ form.as_p }}
+
+          <button class="btn btn-dark w-100" type="submit">Login</button>
+        </form>
+
+        <hr />
+
+        <p>
+          New customer?
+          <a href="{% url 'customer_register' %}"> Create Account </a>
+        </p>
+
+        <p>
+          Are you an artisan?
+          <a href="{% url 'artisan_register' %}"> Join as Artisan </a>
+        </p>
+      </div>
+    </div>
+  </div>
+</div>
+
+{% endblock %}

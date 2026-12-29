@@ -1,0 +1,54 @@
+{% extends 'base.html' %} {% block title %}Artisan Dashboard |
+KalaSetu{%endblock %} {% block content %}
+
+<div class="container py-5">
+  <h2>Welcome, {{ user.first_name|default:user.username }}!</h2>
+
+  <p class="text-muted">
+    Manage your artisan profile and marketplace activities.
+  </p>
+
+  {% if user.artisan_profile.verification_status == 'APPROVED' %}
+
+  <div class="alert alert-success">Your artisan profile has been approved.</div>
+
+  {% elif user.artisan_profile.verification_status == 'PENDING' %}
+
+  <div class="alert alert-warning">
+    Your profile is awaiting administrator verification.
+  </div>
+
+  {% else %}
+
+  <div class="alert alert-danger">
+    Your artisan profile has been rejected. Please contact the administrator.
+  </div>
+
+  {% endif %}
+
+  <div class="card p-4 mt-4">
+    <h4>Your Artisan Profile</h4>
+
+    <p>Username: {{ user.username }}</p>
+
+    <p>Specialization: {{ user.artisan_profile.specialization }}</p>
+
+    <p>Location: {{ user.artisan_profile.location }}</p>
+
+    <p>Experience: {{ user.artisan_profile.experience }} years</p>
+  </div>
+  <!-- Order Management -->
+  <div class="card shadow-sm p-4 mt-4">
+    <h4>Order Management</h4>
+
+    <p class="text-muted">
+      View customer orders, manage fulfilment and track product deliveries.
+    </p>
+
+    <a href="{% url 'artisan_orders' %}" class="btn btn-dark">
+      Manage Orders
+    </a>
+  </div>
+</div>
+
+{% endblock %}

@@ -1,0 +1,307 @@
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background: #faf8f3;
+    color: #35291f;
+}
+
+
+/* Navigation */
+
+.logo {
+    font-size: 28px;
+    font-weight: 800;
+    color: #35291f !important;
+}
+
+.logo span {
+    color: #b65d3b;
+}
+
+.nav-link {
+    color: #35291f !important;
+    margin-left: 15px;
+    font-weight: 500;
+}
+
+
+/* Hero Section */
+
+.hero-section {
+    min-height: 570px;
+    display: flex;
+    align-items: center;
+
+    background:
+        linear-gradient(
+            90deg,
+            rgba(35, 24, 17, 0.88),
+            rgba(35, 24, 17, 0.30)
+        ),
+        url("https://images.unsplash.com/photo-1452860606245-08befc0ff44b");
+
+    background-size: cover;
+    background-position: center;
+
+    color: white;
+}
+
+.hero-tag {
+    color: #e9b77c;
+    letter-spacing: 2px;
+    font-size: 12px;
+    font-weight: bold;
+}
+
+.hero-section h1 {
+    font-size: clamp(36px, 5vw, 60px);
+    font-weight: 700;
+    margin: 20px 0;
+    line-height: 1.2;
+}
+
+.hero-section h1 span {
+    color: #e9b77c;
+}
+
+.hero-section p {
+    font-size: 17px;
+    max-width: 550px;
+    line-height: 1.8;
+    margin-bottom: 30px;
+}
+
+
+/* General Sections */
+
+.section-padding {
+    padding: 80px 0;
+}
+
+.section-heading {
+    text-align: center;
+    margin-bottom: 45px;
+}
+
+.section-heading span,
+.community-section span {
+    color: #b65d3b;
+    font-size: 12px;
+    letter-spacing: 2px;
+    font-weight: bold;
+}
+
+.section-heading h2 {
+    font-size: 36px;
+    font-weight: 700;
+    margin-top: 12px;
+}
+
+.section-heading p {
+    color: #777;
+}
+
+
+/* Categories */
+
+.category-card {
+    background: white;
+    padding: 28px 20px;
+    border-radius: 10px;
+    border: 1px solid #eee7dc;
+    height: 100%;
+    transition: 0.3s;
+}
+
+.category-card:hover {
+    transform: translateY(-5px);
+    border-color: #b65d3b;
+}
+
+.category-card h5 {
+    font-weight: 700;
+    color: #75452f;
+}
+
+.category-card p {
+    font-size: 13px;
+    color: #777;
+    margin-top: 10px;
+}
+
+
+/* Products */
+
+.product-section {
+    background: #f1ede5;
+}
+
+.product-card {
+    background: white;
+    border-radius: 10px;
+    overflow: hidden;
+    height: 100%;
+    transition: 0.3s;
+}
+
+.product-card:hover {
+    transform: translateY(-5px);
+}
+
+.product-card img {
+    width: 100%;
+    height: 220px;
+    object-fit: cover;
+}
+
+.product-placeholder {
+    height: 220px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background: #e8dfd0;
+    color: #76533d;
+}
+
+.product-info {
+    padding: 18px;
+}
+
+.product-info small {
+    color: #b65d3b;
+}
+
+.product-info h5 {
+    font-size: 16px;
+    margin: 10px 0;
+}
+
+.product-info p {
+    font-size: 13px;
+    color: #777;
+}
+
+.product-info h6 {
+    font-weight: bold;
+    color: #75452f;
+}
+
+
+/* Artisans */
+
+.artisan-card {
+    background: white;
+    padding: 25px;
+    border-radius: 10px;
+    text-align: center;
+    height: 100%;
+}
+
+.artisan-card img,
+.artisan-placeholder {
+    width: 110px;
+    height: 110px;
+    border-radius: 50%;
+    object-fit: cover;
+    margin-bottom: 15px;
+}
+
+.artisan-placeholder {
+    background: #e8dfd0;
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.artisan-card h5 {
+    font-weight: 700;
+}
+
+.artisan-card p {
+    color: #b65d3b;
+    margin-bottom: 5px;
+}
+
+.artisan-card small {
+    color: #777;
+}
+
+
+/* Community */
+
+.community-section {
+    background: #75452f;
+    color: white;
+    padding: 80px 20px;
+}
+
+.community-section span {
+    color: #e9b77c;
+}
+
+.community-section h2 {
+    font-size: 38px;
+    margin: 20px 0;
+}
+
+.community-section p {
+    max-width: 700px;
+    margin: auto;
+    line-height: 1.8;
+    color: #eee2d8;
+}
+
+
+/* Footer */
+
+.footer {
+    padding: 45px 0 20px;
+    background: #241b16;
+    color: white;
+}
+
+.footer h3 {
+    font-weight: bold;
+}
+
+.footer p {
+    color: #c9bdb4;
+    margin-top: 12px;
+}
+
+.copyright {
+    font-size: 13px;
+}
+
+
+/* Responsive Design */
+
+@media (max-width: 768px) {
+
+    .hero-section {
+        min-height: 480px;
+        padding: 50px 0;
+    }
+
+    .section-padding {
+        padding: 55px 0;
+    }
+
+    .section-heading h2 {
+        font-size: 28px;
+    }
+
+    .community-section h2 {
+        font-size: 28px;
+    }
+
+    .product-card img {
+        height: 160px;
+    }
+
+}

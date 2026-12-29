@@ -1,0 +1,183 @@
+{% extends 'base.html' %} {% load static %} {% block title %} KalaSetu |
+Discover Handmade Treasures {% endblock %} {% block content %}
+
+<!-- Hero Section -->
+
+<section class="hero-section">
+  <div class="container">
+    <div class="row align-items-center">
+      <div class="col-lg-7">
+        <span class="hero-tag"> CELEBRATING TRADITIONAL CRAFTSMANSHIP </span>
+
+        <h1>
+          Every Craft Has a Story.
+          <span>Every Artisan Has a Legacy.</span>
+        </h1>
+
+        <p>
+          Discover authentic handmade treasures created by talented local
+          artisans. Support traditional craftsmanship and bring home something
+          meaningful.
+        </p>
+
+        <a href="#featured-products" class="btn btn-dark btn-lg">
+          Explore Handicrafts
+        </a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Categories Section -->
+
+<section class="section-padding">
+  <div class="container">
+    <div class="section-heading">
+      <span>EXPLORE OUR COLLECTION</span>
+
+      <h2>Shop By Category</h2>
+
+      <p>Discover traditional craftsmanship across different categories.</p>
+    </div>
+
+    <div class="row g-4">
+      {% for category in categories %}
+
+      <div class="col-6 col-md-4 col-lg-3">
+        <div class="category-card">
+          <h5>{{ category.name }}</h5>
+
+          <p>{{ category.description|truncatewords:12 }}</p>
+        </div>
+      </div>
+
+      {% empty %}
+
+      <div class="col-12">
+        <p>No categories available yet.</p>
+      </div>
+
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<!-- Featured Products -->
+
+<section class="section-padding product-section" id="featured-products">
+  <div class="container">
+    <div class="section-heading">
+      <span>HANDPICKED FOR YOU</span>
+
+      <h2>Featured Handicrafts</h2>
+
+      <p>Explore unique creations made with passion and skill.</p>
+    </div>
+
+    <div class="row g-4">
+      {% for product in featured_products %}
+
+      <div class="col-6 col-md-4 col-lg-3">
+        <div class="product-card">
+          {% if product.image %}
+
+          <img src="{{ product.image.url }}" alt="{{ product.name }}" />
+
+          {% else %}
+
+          <div class="product-placeholder">Handmade Creation</div>
+
+          {% endif %}
+
+          <div class="product-info">
+            <small> {{ product.category.name }} </small>
+
+            <h5>{{ product.name }}</h5>
+
+            <p>By {{ product.artisan.user.username }}</p>
+
+            <h6>₹{{ product.price }}</h6>
+          </div>
+        </div>
+      </div>
+
+      {% empty %}
+
+      <div class="col-12 text-center">
+        <p>Our artisans are preparing beautiful products. Check back soon!</p>
+      </div>
+
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<!-- Artisan Section -->
+
+<section class="section-padding">
+  <div class="container">
+    <div class="section-heading">
+      <span>THE PEOPLE BEHIND THE CRAFT</span>
+
+      <h2>Meet Our Artisans</h2>
+
+      <p>
+        Every handmade creation carries the dedication and creativity of its
+        maker.
+      </p>
+    </div>
+
+    <div class="row g-4">
+      {% for artisan in featured_artisans %}
+
+      <div class="col-md-3">
+        <div class="artisan-card">
+          {% if artisan.profile_image %}
+
+          <img
+            src="{{ artisan.profile_image.url }}"
+            alt="{{ artisan.user.username }}"
+          />
+
+          {% else %}
+
+          <div class="artisan-placeholder">Artisan</div>
+
+          {% endif %}
+
+          <h5>{{ artisan.user.username }}</h5>
+
+          <p>{{ artisan.specialization }}</p>
+
+          <small>{{ artisan.location }}</small>
+        </div>
+      </div>
+
+      {% empty %}
+
+      <div class="col-12 text-center">
+        <p>Artisan profiles will appear here.</p>
+      </div>
+
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<!-- Community Section -->
+
+<section class="community-section">
+  <div class="container text-center">
+    <span>OUR PURPOSE</span>
+
+    <h2>Preserving Traditions. Empowering Artisans.</h2>
+
+    <p>
+      We believe traditional craftsmanship deserves recognition and
+      opportunities. Our platform connects talented local artisans with
+      customers who appreciate handmade products.
+    </p>
+  </div>
+</section>
+
+{% endblock %}

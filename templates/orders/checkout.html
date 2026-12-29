@@ -1,0 +1,66 @@
+{% extends 'base.html' %} {% block title %}Checkout | KalaSetu{% endblock %}
+{%block content %}
+
+<div class="container py-5">
+  <h2 class="mb-4">Checkout</h2>
+
+  <div class="row g-4">
+    <!-- Delivery Information -->
+    <div class="col-lg-7">
+      <div class="card shadow-sm p-4">
+        <h4 class="mb-4">Delivery Information</h4>
+
+        <form method="POST">
+          {% csrf_token %} {% for field in form %}
+
+          <div class="mb-3">
+            <label class="form-label"> {{ field.label }} </label>
+
+            {{ field }} {% for error in field.errors %}
+            <div class="text-danger small">{{ error }}</div>
+            {% endfor %}
+          </div>
+
+          {% endfor %}
+
+          <button type="submit" class="btn btn-dark w-100 mt-3">
+            Place Order – Cash on Delivery
+          </button>
+        </form>
+      </div>
+    </div>
+
+    <!-- Order Summary -->
+    <div class="col-lg-5">
+      <div class="card shadow-sm p-4">
+        <h4 class="mb-4">Order Summary</h4>
+
+        {% for item in cart_items %}
+
+        <div class="d-flex justify-content-between mb-3">
+          <div>
+            <strong>{{ item.product.name }}</strong>
+
+            <div class="text-muted small">Quantity: {{ item.quantity }}</div>
+          </div>
+
+          <span> ₹{{ item.subtotal }} </span>
+        </div>
+
+        {% endfor %}
+
+        <hr />
+
+        <div class="d-flex justify-content-between">
+          <strong>Total Amount</strong>
+
+          <h5 class="fw-bold">₹{{ cart.total_price }}</h5>
+        </div>
+
+        <p class="text-muted small mt-3">Payment method: Cash on Delivery</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+{% endblock %}

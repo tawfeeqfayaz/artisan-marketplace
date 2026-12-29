@@ -1,0 +1,110 @@
+{% extends 'base.html' %} {% block title %}{{ product.name }} |
+KalaSetu{%endblock %} {% block content %}
+
+<div class="container py-5">
+  <div class="row g-5">
+    <!-- Product Image -->
+    <div class="col-md-6">
+      {% if product.image %}
+
+      <img
+        src="{{ product.image.url }}"
+        class="img-fluid rounded shadow-sm"
+        alt="{{ product.name }}"
+      />
+
+      {% else %}
+
+      <div class="bg-light text-center p-5">Product image unavailable.</div>
+
+      {% endif %}
+    </div>
+
+    <!-- Product Information -->
+    <div class="col-md-6">
+      <p class="text-muted">{{ product.category.name }}</p>
+
+      <h1>{{ product.name }}</h1>
+
+      <h3 class="my-3">₹{{ product.price }}</h3>
+      {% if user.is_authenticated and user.role == 'CUSTOMER' %}
+
+      <form method="POST" action="{% url 'add_to_cart' product.id %}">
+        {% csrf_token %}
+
+        <div class="mb-3">
+          <label class="form-label">Select Quantity</label>
+
+          <input
+            type="number"
+            name="quantity"
+            value="1"
+            min="1"
+            max="{{ product.stock_quantity }}"
+            class="form-control"
+            style="width: 120px"
+            required
+          />
+        </div>
+
+        <button
+          type="submit"
+          class="btn btn-dark"
+          {%
+          if
+          product.stock_quantity=""
+          ="0"
+          %}disabled{%
+          endif
+          %}
+        >
+          Add to Cart
+        </button>
+      </form>
+
+      {% elif not user.is_authenticated %}
+
+      <p>
+        <a href="{% url 'login' %}">Login</a>
+        to add this product to your cart.
+      </p>
+
+      {% endif %}
+
+      <p>{{ product.description }}</p>
+
+      <p>
+        <strong>Available Stock:</strong>
+        {{ product.stock_quantity }}
+      </p>
+
+      <hr />
+
+      <h4>About the Artisan</h4>
+
+      <p>
+        <strong>Name:</strong>
+        {{ product.artisan.user.first_name }} {{ product.artisan.user.last_name
+        }}
+      </p>
+
+      <p>
+        <strong>Specialization:</strong>
+        {{ product.artisan.specialization }}
+      </p>
+
+      <p>
+        <strong>Location:</strong>
+        {{ product.artisan.location }}
+      </p>
+
+      <p>{{ product.artisan.biography }}</p>
+
+      <a href="{% url 'product_list' %}" class="btn btn-dark mt-3">
+        Back to Marketplace
+      </a>
+    </div>
+  </div>
+</div>
+
+{% endblock %}

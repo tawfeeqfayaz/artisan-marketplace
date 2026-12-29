@@ -1,0 +1,113 @@
+{% extends 'base.html' %} {% block title %}Manage Orders | KalaSetu{% endblock%}
+{% block content %}
+
+<div class="container py-5">
+  <h2 class="mb-2">Manage Your Orders</h2>
+
+  <p class="text-muted mb-4">
+    View customer orders and manage product fulfilment.
+  </p>
+
+  {% if order_items %}
+
+  <div class="table-responsive">
+    <table class="table table-bordered table-hover align-middle">
+      <thead class="table-dark">
+        <tr>
+          <th>Order ID</th>
+          <th>Product</th>
+          <th>Quantity</th>
+          <th>Customer</th>
+          <th>Delivery Location</th>
+          <th>Item Status</th>
+          <th>Update Status</th>
+        </tr>
+      </thead>
+
+      <tbody>
+        {% for item in order_items %}
+
+        <tr>
+          <td>#{{ item.order.id }}</td>
+
+          <td>{{ item.product_name }}</td>
+
+          <td>{{ item.quantity }}</td>
+
+          <td>
+            {{ item.order.full_name }}
+            <br />
+            <small class="text-muted"> {{ item.order.phone_number }} </small>
+          </td>
+
+          <td>
+            {{ item.order.city }}, {{ item.order.state }}
+            <br />
+            {{ item.order.postal_code }}
+          </td>
+
+          <td>
+            <span class="badge bg-secondary">
+              {{ item.get_item_status_display }}
+            </span>
+          </td>
+
+          <td>
+            {% if item.item_status != 'DELIVERED' %}
+
+            <form
+              method="POST"
+              action="{% url 'update_order_item_status' item.id %}"
+            >
+              {% csrf_token %}
+
+              <select
+                name="status"
+                class="form-select form-select-sm mb-2"
+                required
+              >
+                {% if item.item_status == 'PENDING' %}
+
+                <option value="PROCESSING">Processing</option>
+
+                {% elif item.item_status == 'PROCESSING' %}
+
+                <option value="SHIPPED">Shipped</option>
+
+                {% elif item.item_status == 'SHIPPED' %}
+
+                <option value="DELIVERED">Delivered</option>
+
+                {% endif %}
+              </select>
+
+              <button type="submit" class="btn btn-sm btn-dark w-100">
+                Update
+              </button>
+            </form>
+
+            {% else %}
+
+            <span class="text-success fw-bold"> Completed </span>
+
+            {% endif %}
+          </td>
+        </tr>
+
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  {% else %}
+
+  <div class="text-center py-5">
+    <h4>No orders yet.</h4>
+
+    <p class="text-muted">Orders containing your products will appear here.</p>
+  </div>
+
+  {% endif %}
+</div>
+
+{% endblock %}
