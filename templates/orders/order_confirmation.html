@@ -1,0 +1,163 @@
+{% extends 'base.html' %}
+
+{% block title %}Order Confirmed #{{ order.id }} | Craftopia{% endblock %}
+
+{% block content %}
+<section class="bag-page">
+  <div class="container">
+    <div class="bag-header">
+      <div>
+        <nav class="bag-breadcrumb" aria-label="Breadcrumb">
+          <a href="{% url 'home' %}" class="bag-breadcrumb-link">Home</a>
+          <span class="bag-breadcrumb-sep" aria-hidden="true">/</span>
+          <a href="{% url 'order_history' %}" class="bag-breadcrumb-link">My Orders</a>
+          <span class="bag-breadcrumb-sep" aria-hidden="true">/</span>
+          <span class="bag-breadcrumb-current">Order #{{ order.id }}</span>
+        </nav>
+
+        <h1 class="bag-title">Order Confirmed</h1>
+        <p class="bag-subtitle mb-0">
+          Thank you for supporting verified independent artisans on Craftopia.
+        </p>
+      </div>
+
+      <ol class="bag-stepper" aria-label="Checkout progress">
+        <li class="bag-step is-done">
+          <span class="bag-step-num" aria-hidden="true">&#10003;</span>
+          <span class="bag-step-label">Bag</span>
+        </li>
+        <li class="bag-step-line is-done" aria-hidden="true"></li>
+        <li class="bag-step is-done">
+          <span class="bag-step-num" aria-hidden="true">&#10003;</span>
+          <span class="bag-step-label">Delivery</span>
+        </li>
+        <li class="bag-step-line is-done" aria-hidden="true"></li>
+        <li class="bag-step is-active">
+          <span class="bag-step-num">&#10003;</span>
+          <span class="bag-step-label">Confirm</span>
+        </li>
+      </ol>
+    </div>
+
+    <hr class="bag-divider" />
+
+    <div class="row g-4 g-xl-5 align-items-start">
+      <div class="col-12 col-lg-8">
+        <div class="chk-card mb-4">
+          <div class="confirm-hero-banner">
+            <div class="confirm-check-circle" aria-hidden="true">&#10003;</div>
+            <div>
+              <span class="chk-eyebrow">ORDER #{{ order.id }} &middot; RECEIVED</span>
+              <h2 class="chk-card-title mb-1">Your handcrafted order is with the studio.</h2>
+              <p class="bag-subtitle mb-0">
+                {{ piece_count }} piece{{ piece_count|pluralize }}
+                {% if studio_count %}from {{ studio_count }} verified studio{{ studio_count|pluralize }}{% endif %}
+                &middot; Placed {{ order.created_at|date:"M d, Y" }}
+              </p>
+            </div>
+          </div>
+
+          <div class="row g-3 mt-3 pt-3" style="border-top: 1px solid #ede4d8;">
+            <div class="col-12 col-md-6">
+              <div class="bag-address-label mb-1">DELIVERING TO</div>
+              <div class="chk-addr-name">{{ order.full_name }}</div>
+              <div class="chk-addr-line">
+                {{ order.address }}<br />
+                {{ order.city }}, {{ order.state }} {{ order.postal_code }}<br />
+                {{ order.phone_number }}
+              </div>
+            </div>
+            <div class="col-12 col-md-6">
+              <div class="bag-address-label mb-1">PAYMENT &amp; STATUS</div>
+              <div class="chk-addr-name">Cash on Delivery</div>
+              <div class="chk-addr-line">
+                Order Status: <strong>{{ order.get_order_status_display }}</strong><br />
+                Payment Status: <strong>{{ order.get_payment_status_display }}</strong>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="chk-card">
+          <div class="chk-card-head">
+            <div>
+              <span class="chk-eyebrow">ITEMS IN THIS ORDER</span>
+              <h2 class="chk-card-title mb-0">Order Pieces</h2>
+            </div>
+          </div>
+
+          <div class="d-flex flex-column gap-3">
+            {% for item in items %}
+            <div class="chk-item-mini pb-3" style="border-bottom: 1px solid #ede4d8;">
+              <div class="chk-item-thumb" style="width: 64px; height: 64px;">
+                {% if item.product and item.product.image %}
+                <img src="{{ item.product.image.url }}" alt="{{ item.product_name }}" />
+                {% else %}
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#8a7e72" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <rect x="3" y="4" width="18" height="16" rx="2.5" />
+                  <circle cx="9" cy="9.5" r="1.5" />
+                  <path d="m21 16-5-5-6 6-3-3-4 4" />
+                </svg>
+                {% endif %}
+              </div>
+              <div class="min-w-0 flex-grow-1">
+                <div class="chk-item-name">{{ item.product_name }}</div>
+                <div class="chk-item-meta">
+                  {% if item.product %}{{ item.product.artisan.display_shop_name }} &middot; {% endif %}
+                  Qty {{ item.quantity }} &middot; &#8377;{{ item.price|floatformat:0 }} each
+                </div>
+              </div>
+              <div class="chk-item-price">&#8377;{{ item.subtotal|floatformat:0 }}</div>
+            </div>
+            {% endfor %}
+          </div>
+        </div>
+      </div>
+
+      <div class="col-12 col-lg-4">
+        <aside class="bag-summary-card">
+          <div class="bag-summary-head">
+            <div>
+              <span class="bag-summary-eyebrow">RECEIPT</span>
+              <h2 class="bag-summary-title mb-0">Order Total</h2>
+            </div>
+            <span class="bag-summary-pill">#{{ order.id }}</span>
+          </div>
+
+          <div class="bag-breakdown">
+            <div class="bag-breakdown-row">
+              <span>Handcrafted Pieces</span>
+              <strong>&#8377;{{ order.total_amount|floatformat:0 }}</strong>
+            </div>
+            <div class="bag-breakdown-row">
+              <span>Direct Studio Shipping</span>
+              <span class="bag-free-text">Free</span>
+            </div>
+            <div class="bag-breakdown-row">
+              <span>Insured Eco Packaging</span>
+              <span class="bag-free-text">Included</span>
+            </div>
+          </div>
+
+          <hr class="bag-summary-divider" />
+
+          <div class="bag-total-row">
+            <div>
+              <div class="bag-total-label">Total Payable</div>
+              <div class="bag-total-note">Cash on Delivery</div>
+            </div>
+            <div class="bag-total-value">&#8377;{{ order.total_amount|floatformat:0 }}</div>
+          </div>
+
+          <a href="{% url 'order_history' %}" class="bag-checkout-btn mb-2">
+            View My Orders &rarr;
+          </a>
+          <a href="{% url 'product_list' %}" class="btn-seller-row-action w-100">
+            Continue Browsing
+          </a>
+        </aside>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

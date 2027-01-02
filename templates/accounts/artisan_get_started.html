@@ -1,0 +1,204 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Sell Your Craft | Craftopia{% endblock %}
+
+{% block content %}
+
+<section class="get-started-page">
+  <div class="container">
+    <!-- Hero Banner -->
+    <div class="gs-hero-card">
+      <img
+        src="{% static 'images/artisan-get-started-hero.jpg' %}"
+        alt="Smiling pottery artisan working in her sunlit studio"
+        class="gs-hero-img"
+      />
+      <div class="gs-hero-overlay">
+        <h1 class="gs-hero-title">
+          Turn Your Passion into Profit<br class="d-none d-md-inline" />
+          with Craftopia
+        </h1>
+        <p class="gs-hero-subtitle">
+          Join our community of talented artisans and reach customers who
+          appreciate unique, handmade goods.
+        </p>
+        <a href="{% url 'artisan_register' %}" class="btn-gs-cta">
+          <span>Get Started</span>
+          <svg
+            width="16"
+            height="16"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <path d="m9 18 6-6-6-6" />
+          </svg>
+        </a>
+      </div>
+    </div>
+
+    <!-- Why Sell on Craftopia -->
+    <div class="gs-benefits-section">
+      <h2 class="gs-section-title">Why Sell on Craftopia</h2>
+
+      <div class="row g-4 g-lg-5 justify-content-center">
+        <!-- 1. Community of Artisans -->
+        <div class="col-12 col-sm-6 col-lg-4">
+          <div class="gs-benefit-card">
+            <div class="gs-benefit-icon" aria-hidden="true">
+              <svg width="52" height="52" viewBox="0 0 48 48" fill="none">
+                <circle cx="24" cy="24" r="15" stroke="#dfd8ce" stroke-width="1.5" stroke-dasharray="3 3" />
+                <circle cx="24" cy="23" r="6" fill="#ffd2b8" />
+                <path d="M16 33c1.5-4.5 14.5-4.5 16 0" fill="#e1711d" />
+                <circle cx="24" cy="7" r="4" fill="#0c6e45" />
+                <circle cx="38" cy="15" r="4" fill="#f5a623" />
+                <circle cx="38" cy="33" r="4" fill="#e1711d" />
+                <circle cx="24" cy="41" r="4" fill="#5b7cfa" />
+                <circle cx="10" cy="33" r="4" fill="#10b981" />
+                <circle cx="10" cy="15" r="4" fill="#ec4899" />
+              </svg>
+            </div>
+            <h3 class="gs-benefit-title">Community of Artisans</h3>
+            <p class="gs-benefit-desc">
+              Connect with a supportive network of like-minded creators and
+              share your passion.
+            </p>
+          </div>
+        </div>
+
+        <!-- 2. Vibrant Marketplace -->
+        <div class="col-12 col-sm-6 col-lg-4">
+          <div class="gs-benefit-card">
+            <div class="gs-benefit-icon" aria-hidden="true">
+              <svg width="52" height="52" viewBox="0 0 48 48" fill="none">
+                <rect x="6" y="10" width="32" height="24" rx="4" fill="#e8eef7" stroke="#b9c7dc" stroke-width="1.5" />
+                <rect x="6" y="10" width="32" height="7" rx="3" fill="#c7d6ec" />
+                <circle cx="11" cy="13.5" r="1.5" fill="#e1711d" />
+                <circle cx="16" cy="13.5" r="1.5" fill="#f5a623" />
+                <circle cx="21" cy="13.5" r="1.5" fill="#0c6e45" />
+                <path d="M12 22h11l-1.6 7H13.6L12 22Z" fill="#181d31" />
+                <circle cx="15" cy="31" r="1.5" fill="#181d31" />
+                <circle cx="21" cy="31" r="1.5" fill="#181d31" />
+                <path d="M29 22h11l1.2 14H27.8L29 22Z" fill="#e1711d" />
+                <path d="M31.5 22v-2.5a3 3 0 0 1 6 0V22" stroke="#181d31" stroke-width="2" stroke-linecap="round" />
+                <rect x="26" y="27" width="8" height="10" rx="1.5" fill="#f5a623" />
+              </svg>
+            </div>
+            <h3 class="gs-benefit-title">Vibrant Marketplace</h3>
+            <p class="gs-benefit-desc">
+              Showcase your products to a dedicated audience of handmade
+              enthusiasts.
+            </p>
+          </div>
+        </div>
+
+        <!-- 3. Secure Transactions -->
+        <div class="col-12 col-sm-6 col-lg-4">
+          <div class="gs-benefit-card">
+            <div class="gs-benefit-icon" aria-hidden="true">
+              <svg width="52" height="52" viewBox="0 0 48 48" fill="none">
+                <path d="M24 7 11 12.5v10.2c0 8.5 5.6 15.2 13 18.3 7.4-3.1 13-9.8 13-18.3V12.5L24 7Z" fill="#d9edf7" stroke="#181d31" stroke-width="2" stroke-linejoin="round" />
+                <rect x="18" y="22" width="12" height="10" rx="2" fill="#f5b841" stroke="#181d31" stroke-width="1.8" />
+                <path d="M20.5 22v-3a3.5 3.5 0 0 1 7 0v3" stroke="#181d31" stroke-width="1.8" stroke-linecap="round" />
+                <circle cx="24" cy="27" r="1.4" fill="#181d31" />
+                <circle cx="6" cy="18" r="2" fill="#e1711d" />
+                <circle cx="42" cy="18" r="2" fill="#0c6e45" />
+                <path d="M8 18h3M37 18h3M24 4v3" stroke="#181d31" stroke-width="1.6" stroke-linecap="round" />
+              </svg>
+            </div>
+            <h3 class="gs-benefit-title">Secure Transactions</h3>
+            <p class="gs-benefit-desc">
+              Enjoy peace of mind with our secure payment processing and
+              customer support.
+            </p>
+          </div>
+        </div>
+
+        <!-- 4. Easy to Use -->
+        <div class="col-12 col-sm-6 col-lg-4">
+          <div class="gs-benefit-card">
+            <div class="gs-benefit-icon" aria-hidden="true">
+              <svg width="52" height="52" viewBox="0 0 48 48" fill="none">
+                <rect x="8" y="10" width="32" height="24" rx="5" fill="#d8f3e5" />
+                <rect x="12" y="14" width="10" height="10" rx="2.5" fill="#3b82f6" />
+                <path d="M15 19l1.5 1.5L19.5 17" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+                <rect x="26" y="14" width="10" height="10" rx="2.5" fill="#f5a623" />
+                <circle cx="31" cy="19" r="2.2" fill="#181d31" />
+                <rect x="12" y="28" width="24" height="3.5" rx="1.75" fill="#0c6e45" />
+                <circle cx="24" cy="39" r="4.5" fill="#ffd2b8" stroke="#181d31" stroke-width="1.5" />
+              </svg>
+            </div>
+            <h3 class="gs-benefit-title">Easy to Use</h3>
+            <p class="gs-benefit-desc">
+              Our user-friendly platform makes it simple to set up your shop and
+              manage your sales.
+            </p>
+          </div>
+        </div>
+
+        <!-- 5. Powerful Tools -->
+        <div class="col-12 col-sm-6 col-lg-4">
+          <div class="gs-benefit-card">
+            <div class="gs-benefit-icon" aria-hidden="true">
+              <svg width="52" height="52" viewBox="0 0 48 48" fill="none">
+                <circle cx="31" cy="17" r="7" fill="#d5cfc6" stroke="#181d31" stroke-width="1.6" />
+                <circle cx="31" cy="17" r="3" fill="#fff" />
+                <circle cx="21" cy="31" r="9" fill="#e1711d" stroke="#181d31" stroke-width="1.6" />
+                <circle cx="21" cy="31" r="3.5" fill="#fff" />
+                <path d="M13 11l10 10" stroke="#181d31" stroke-width="3.5" stroke-linecap="round" />
+                <path d="M11 9a4.5 4.5 0 0 0 5.5 5.5l-4-4a4.5 4.5 0 0 0-1.5-1.5Z" fill="#f5a623" />
+                <rect x="29" y="29" width="12" height="5" rx="2" fill="#0c6e45" />
+              </svg>
+            </div>
+            <h3 class="gs-benefit-title">Powerful Tools</h3>
+            <p class="gs-benefit-desc">
+              Access tools to help you manage your shop, promote your products,
+              and grow your business.
+            </p>
+          </div>
+        </div>
+
+        <!-- 6. Insights and Analytics -->
+        <div class="col-12 col-sm-6 col-lg-4">
+          <div class="gs-benefit-card">
+            <div class="gs-benefit-icon" aria-hidden="true">
+              <svg width="52" height="52" viewBox="0 0 48 48" fill="none">
+                <rect x="6" y="9" width="36" height="28" rx="4" fill="#eef1f8" stroke="#c3cbe0" stroke-width="1.5" />
+                <rect x="6" y="9" width="36" height="7" rx="3" fill="#181d31" />
+                <circle cx="11" cy="12.5" r="1.4" fill="#e1711d" />
+                <circle cx="16" cy="12.5" r="1.4" fill="#f5a623" />
+                <circle cx="21" cy="12.5" r="1.4" fill="#0c6e45" />
+                <rect x="12" y="25" width="5" height="9" rx="1.5" fill="#e1711d" />
+                <rect x="21.5" y="21" width="5" height="13" rx="1.5" fill="#f5a623" />
+                <rect x="31" y="18" width="5" height="16" rx="1.5" fill="#0c6e45" />
+                <path d="M13 22l11-4 10 3" stroke="#5b7cfa" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+                <circle cx="13" cy="22" r="2" fill="#5b7cfa" />
+                <circle cx="24" cy="18" r="2" fill="#5b7cfa" />
+                <circle cx="34" cy="21" r="2" fill="#5b7cfa" />
+              </svg>
+            </div>
+            <h3 class="gs-benefit-title">Insights and Analytics</h3>
+            <p class="gs-benefit-desc">
+              Gain insights into your sales and customer behavior with detailed
+              analytics.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Bottom Quick Links -->
+      <div class="gs-bottom-links">
+        <a href="{% url 'home' %}#join-artisan">How It Works</a>
+        <a href="{% url 'home' %}#artisans">Success Stories</a>
+        <a href="{% url 'info_faq' %}">FAQs</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+{% endblock %}

@@ -1,16 +1,26 @@
-from django.shortcuts import render, get_object_or_404
+from django.shortcuts import render, redirect, get_object_or_404
+from django.contrib import messages
 from django.db.models import Q
 from django.core.paginator import Paginator
 from decimal import Decimal, InvalidOperation
 
+from accounts.modes import is_buyer_mode, is_seller_mode
 from .models import Product, Category
+from orders.models import WishlistItem
 
 
 def product_list(request):
 
+    if is_seller_mode(request):
+        messages.warning(
+            request,
+            "Switch to Buyer Mode to browse and buy from other artisans.",
+        )
+        return redirect("dashboard")
+
     products = Product.objects.filter(
         status="APPROVED", artisan__verification_status="APPROVED"
-    ).select_related("artisan", "artisan__user", "category")
+    ).select_related("artisan", "artisan__user", "category").prefetch_related("images")
 
     categories = Category.objects.all()
 
@@ -70,20 +80,35 @@ def product_list(request):
 
     products = products.order_by(sorting_options.get(sort_by, "-created_at"))
 
-    # Pagination
-    paginator = Paginator(products, 12)
+    # Pagination (6 products per page)
+    paginator = Paginator(products, 6)
     page_number = request.GET.get("page")
     page_obj = paginator.get_page(page_number)
+    elided_page_range = paginator.get_elided_page_range(
+        page_obj.number, on_each_side=1, on_ends=1
+    )
+
+    wishlisted_product_ids = set()
+    if is_buyer_mode(request):
+        wishlisted_product_ids = set(
+            WishlistItem.objects.filter(
+                wishlist__user=request.user,
+                product_id__in=[p.id for p in page_obj],
+            ).values_list("product_id", flat=True)
+        )
 
     context = {
         "products": page_obj,
         "page_obj": page_obj,
+        "elided_page_range": elided_page_range,
+        "ellipsis": paginator.ELLIPSIS,
         "categories": categories,
         "search_query": search_query,
         "selected_category": category_id,
         "min_price": min_price,
         "max_price": max_price,
         "sort_by": sort_by,
+        "wishlisted_product_ids": wishlisted_product_ids,
     }
 
     return render(request, "products/product_list.html", context)
@@ -91,11 +116,45 @@ def product_list(request):
 
 def product_detail(request, pk):
 
+    if is_seller_mode(request):
+        messages.warning(
+            request,
+            "Switch to Buyer Mode to browse and buy from other artisans.",
+        )
+        return redirect("dashboard")
+
     product = get_object_or_404(
-        Product.objects.select_related("artisan", "artisan__user", "category"),
+        Product.objects.select_related(
+            "artisan", "artisan__user", "category"
+        ).prefetch_related("images"),
         pk=pk,
         status="APPROVED",
         artisan__verification_status="APPROVED",
     )
 
-    return render(request, "products/product_detail.html", {"product": product})
+    in_wishlist = False
+    if is_buyer_mode(request):
+        in_wishlist = WishlistItem.objects.filter(
+            wishlist__user=request.user, product=product
+        ).exists()
+
+    more_from_studio = list(
+        Product.objects.filter(
+            artisan=product.artisan,
+            status="APPROVED",
+        )
+        .exclude(pk=product.pk)
+        .select_related("category")
+        .order_by("-created_at")[:3]
+    )
+
+    return render(
+        request,
+        "products/product_detail.html",
+        {
+            "product": product,
+            "gallery_images": product.gallery_images_data,
+            "in_wishlist": in_wishlist,
+            "more_from_studio": more_from_studio,
+        },
+    )

@@ -1,0 +1,59 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ page.title }} | Craftopia{% endblock %}
+
+{% block content %}
+<section class="info-page">
+  <div class="container">
+    <div class="row g-4 g-xl-5 align-items-start">
+      <!-- Sidebar Nav -->
+      <div class="col-12 col-lg-3">
+        <aside class="info-sidebar">
+          <div class="info-sidebar-label">CRAFTOPIA GUIDE</div>
+          <nav class="d-flex flex-column gap-1" aria-label="Information pages">
+            {% for link_slug, link_label, url_name in nav_links %}
+            <a
+              href="{% url url_name %}"
+              class="info-nav-link {% if link_slug == slug %}is-active{% endif %}"
+            >
+              {{ link_label }}
+            </a>
+            {% endfor %}
+          </nav>
+        </aside>
+      </div>
+
+      <!-- Content -->
+      <div class="col-12 col-lg-9">
+        <div class="info-card">
+          <span class="chk-eyebrow">{{ page.eyebrow }}</span>
+          <h1 class="info-title">{{ page.title }}</h1>
+          <p class="info-subtitle">{{ page.subtitle }}</p>
+
+          <hr class="bag-divider my-4" />
+
+          <div class="d-flex flex-column gap-4">
+            {% for section in page.sections %}
+            <section>
+              <h2 class="info-section-title">{{ section.heading }}</h2>
+              <p class="info-section-body mb-0">{{ section.body }}</p>
+            </section>
+            {% endfor %}
+          </div>
+
+          <div class="info-cta-strip mt-5">
+            <div>
+              <strong class="d-block mb-1" style="color: #241c15;">Still have a question?</strong>
+              <span class="small" style="color: #7c7166;">Explore our verified independent studios or browse the collection.</span>
+            </div>
+            <div class="d-flex gap-2 flex-wrap">
+              <a href="{% url 'info_contact' %}" class="btn-seller-row-action">Contact Support</a>
+              <a href="{% url 'product_list' %}" class="btn-seller-primary">Explore Collection</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

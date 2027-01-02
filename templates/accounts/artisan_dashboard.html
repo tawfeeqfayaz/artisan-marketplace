@@ -1,54 +1,402 @@
-{% extends 'base.html' %} {% block title %}Artisan Dashboard |
-KalaSetu{%endblock %} {% block content %}
+{% extends 'base.html' %}
 
-<div class="container py-5">
-  <h2>Welcome, {{ user.first_name|default:user.username }}!</h2>
+{% block title %}Dashboard | Craftopia{% endblock %}
 
-  <p class="text-muted">
-    Manage your artisan profile and marketplace activities.
-  </p>
+{% block content %}
 
-  {% if user.artisan_profile.verification_status == 'APPROVED' %}
+<section class="seller-page">
+  <div class="container">
+    <!-- Top Greeting & Actions -->
+    <div class="seller-hero-header seller-surface-header">
+      <div>
+        <div class="seller-verified-eyebrow">
+          {% if artisan and artisan.verification_status == 'APPROVED' %}
+          <span class="seller-dot is-approved" aria-hidden="true"></span>
+          <span>VERIFIED SHOP</span>
+          {% elif artisan and artisan.verification_status == 'PENDING' %}
+          <span class="seller-dot is-pending" aria-hidden="true"></span>
+          <span>PENDING VERIFICATION</span>
+          {% else %}
+          <span class="seller-dot is-rejected" aria-hidden="true"></span>
+          <span>VERIFICATION REQUIRED</span>
+          {% endif %}
+        </div>
 
-  <div class="alert alert-success">Your artisan profile has been approved.</div>
+        <h1 class="seller-greeting">
+          {{ greeting }}, {{ user.first_name|default:user.username }}.
+        </h1>
+        <p class="seller-subtitle">
+          <strong>Welcome back!</strong> Here's how your shop is doing
+        </p>
+      </div>
 
-  {% elif user.artisan_profile.verification_status == 'PENDING' %}
+      <div class="d-flex align-items-center gap-3 flex-wrap">
+        {% if artisan and artisan.verification_status == 'APPROVED' %}
+        <a href="{% url 'artisan_orders' %}" class="btn-seller-secondary">
+          Review pending orders
+        </a>
+        <button
+          type="button"
+          class="btn-seller-primary"
+          data-bs-toggle="modal"
+          data-bs-target="#newListingModal"
+        >
+          + Add New Piece
+        </button>
+        {% else %}
+        <button
+          type="button"
+          class="btn-seller-secondary"
+          disabled
+          title="Available after admin verification"
+        >
+          Review pending orders
+        </button>
+        <button
+          type="button"
+          class="btn-seller-primary"
+          disabled
+          title="Available after admin verification"
+        >
+          + Add New Piece
+        </button>
+        {% endif %}
+      </div>
+    </div>
 
-  <div class="alert alert-warning">
-    Your profile is awaiting administrator verification.
+    {% if artisan and artisan.verification_status == 'PENDING' %}
+    <div class="seller-notice-banner is-pending mb-4">
+      Your studio application is awaiting admin review. Dashboard actions and
+      adding new listings are disabled until your profile is approved.
+    </div>
+    {% elif artisan and artisan.verification_status == 'REJECTED' %}
+    <div class="seller-notice-banner is-rejected mb-4">
+      Your artisan profile was not approved. Dashboard actions are disabled.
+      Please contact our support team for more details.
+    </div>
+    {% endif %}
+
+    <div {% if not artisan or artisan.verification_status != 'APPROVED' %}class="seller-dashboard-locked" aria-disabled="true"{% endif %}>
+
+    <!-- 4 KPI Stat Cards -->
+    <div class="row g-3 g-lg-4 mb-4">
+      <div class="col-12 col-sm-6 col-xl-3">
+        <div class="seller-kpi-card">
+          <div class="seller-kpi-top">
+            <span class="seller-kpi-label">{{ month_label }} SALES</span>
+            <span class="seller-kpi-chip is-sage">Live</span>
+          </div>
+          <div class="seller-kpi-value">₹{{ current_month_sales }}</div>
+          <div class="seller-kpi-foot">
+            {{ delivered_count }} product{{ delivered_count|pluralize }} delivered
+          </div>
+        </div>
+      </div>
+
+      <div class="col-12 col-sm-6 col-xl-3">
+        <div class="seller-kpi-card">
+          <div class="seller-kpi-top">
+            <span class="seller-kpi-label">AWAITING DISPATCH</span>
+            <a href="{% url 'artisan_orders' %}" class="seller-kpi-link">Manage &rarr;</a>
+          </div>
+          <div class="seller-kpi-value">{{ awaiting_dispatch_count }}</div>
+          <div class="seller-kpi-foot">Pending or being packed</div>
+        </div>
+      </div>
+
+      <div class="col-12 col-sm-6 col-xl-3">
+        <div class="seller-kpi-card">
+          <div class="seller-kpi-top">
+            <span class="seller-kpi-label">LIVE LISTINGS</span>
+            {% if low_stock_count %}
+            <span class="seller-kpi-accent">{{ low_stock_count }} low stock</span>
+            {% endif %}
+          </div>
+          <div class="seller-kpi-value">{{ live_listings_count }}</div>
+          <div class="seller-kpi-foot">
+            {{ pending_listings_count }} pending approval
+          </div>
+        </div>
+      </div>
+
+      <div class="col-12 col-sm-6 col-xl-3">
+        <div class="seller-kpi-card">
+          <div class="seller-kpi-top">
+            <span class="seller-kpi-label">SHOP REACH</span>
+            <span class="seller-kpi-chip is-neutral">Orders</span>
+          </div>
+          <div class="seller-kpi-value">{{ total_orders_count }}</div>
+          <div class="seller-kpi-foot">
+            Collectors: {{ unique_buyers_count }}
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Performance Bar Chart + Fulfillment Queue -->
+    <div class="row g-4 mb-4">
+      <div class="col-12 col-lg-7">
+        <div class="seller-panel h-100 d-flex flex-column">
+          <div class="seller-panel-head">
+            <h2 class="seller-panel-title">Performance</h2>
+
+            <div class="seller-toggle-group" role="tablist" aria-label="Chart timeframe">
+              <button
+                type="button"
+                class="seller-toggle-btn is-active"
+                data-chart-target="months"
+              >
+                6 Months
+              </button>
+              <button
+                type="button"
+                class="seller-toggle-btn"
+                data-chart-target="weeks"
+              >
+                4 Weeks
+              </button>
+            </div>
+          </div>
+
+          <!-- 6-Month Bar Chart -->
+          <div class="seller-chart-wrap" id="chartMonths">
+            <div class="seller-bars">
+              {% for bar in months_data %}
+              <div class="seller-bar-col">
+                <div class="seller-bar-stage">
+                  <div
+                    class="seller-bar {% if forloop.last %}is-current{% endif %}"
+                    style="height: {{ bar.height_pct }}%;"
+                    tabindex="0"
+                    aria-label="{{ bar.label }}: ₹{{ bar.total_display }}, {{ bar.pieces }} sold"
+                  >
+                    <div class="seller-bar-tooltip">
+                      <strong>₹{{ bar.total_display }}</strong>
+                      <span>{{ bar.pieces }} piece{{ bar.pieces|pluralize }}</span>
+                    </div>
+                  </div>
+                </div>
+                <span class="seller-bar-label">{{ bar.label }}</span>
+              </div>
+              {% endfor %}
+            </div>
+          </div>
+
+          <!-- 4-Week Bar Chart -->
+          <div class="seller-chart-wrap d-none" id="chartWeeks">
+            <div class="seller-bars">
+              {% for bar in weeks_data %}
+              <div class="seller-bar-col">
+                <div class="seller-bar-stage">
+                  <div
+                    class="seller-bar {% if forloop.last %}is-current{% endif %}"
+                    style="height: {{ bar.height_pct }}%;"
+                    tabindex="0"
+                    aria-label="{{ bar.label }}: ₹{{ bar.total_display }}, {{ bar.pieces }} sold"
+                  >
+                    <div class="seller-bar-tooltip">
+                      <strong>₹{{ bar.total_display }}</strong>
+                      <span>{{ bar.pieces }} piece{{ bar.pieces|pluralize }}</span>
+                    </div>
+                  </div>
+                </div>
+                <span class="seller-bar-label">{{ bar.label }}</span>
+              </div>
+              {% endfor %}
+            </div>
+          </div>
+
+          <div class="seller-chart-footer">
+            <span>Hover any bar to inspect earnings and pieces sold.</span>
+            <strong id="perfTotalLabel">Total: ₹{{ six_month_total }}</strong>
+          </div>
+        </div>
+      </div>
+
+      <!-- Fulfillment Queue -->
+      <div class="col-12 col-lg-5">
+        <div class="seller-panel h-100">
+          <div class="seller-panel-head">
+            <div>
+              <span class="seller-panel-eyebrow">ACTION NEEDED</span>
+              <h2 class="seller-panel-title">Fulfillment Queue</h2>
+            </div>
+            <a href="{% url 'artisan_orders' %}" class="seller-kpi-link">View all &rarr;</a>
+          </div>
+
+          <div class="seller-queue-list">
+            {% for item in fulfillment_queue %}
+            <div class="seller-queue-row">
+              <div>
+                <div class="seller-queue-id">
+                  #CS-{{ item.order.id }}
+                  {% if item.item_status == 'PENDING' %}
+                  <span class="seller-status-pill is-pending">Pending</span>
+                  {% else %}
+                  <span class="seller-status-pill is-packing">Packing</span>
+                  {% endif %}
+                </div>
+                <div class="seller-queue-product">{{ item.product_name }}</div>
+                <div class="seller-queue-meta">
+                  {{ item.order.full_name }} &middot; ₹{{ item.subtotal|floatformat:0 }}
+                </div>
+              </div>
+
+              <form method="POST" action="{% url 'update_order_item_status' item.id %}">
+                {% csrf_token %}
+                <input type="hidden" name="next" value="dashboard" />
+                {% if item.item_status == 'PENDING' %}
+                <input type="hidden" name="status" value="PROCESSING" />
+                <button type="submit" class="btn-seller-row-action">
+                  Start Packing
+                </button>
+                {% else %}
+                <input type="hidden" name="status" value="SHIPPED" />
+                <button type="submit" class="btn-seller-row-action">
+                  Mark Shipped
+                </button>
+                {% endif %}
+              </form>
+            </div>
+            {% empty %}
+            <div class="seller-empty-inline">
+              All caught up! No orders awaiting dispatch right now.
+            </div>
+            {% endfor %}
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Bottom Row: Low Stock Watch + Recent Collector Orders -->
+    <div class="row g-4">
+      <div class="col-12 col-lg-6">
+        <div class="seller-panel h-100">
+          <div class="seller-panel-head">
+            <div>
+              <span class="seller-panel-eyebrow">SMALL-BATCH INVENTORY</span>
+              <h2 class="seller-panel-title">Low Stock Watch</h2>
+            </div>
+            <a href="{% url 'artisan_listings' %}" class="seller-kpi-link">Manage Inventory &rarr;</a>
+          </div>
+
+          <div class="seller-queue-list">
+            {% for product in low_stock_products %}
+            <div class="seller-stock-row">
+              <div class="d-flex align-items-center gap-3">
+                <div class="seller-stock-thumb">
+                  {% if product.image %}
+                  <img src="{{ product.image.url }}" alt="{{ product.name }}" />
+                  {% else %}
+                  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#8c8178" stroke-width="1.5" aria-hidden="true">
+                    <rect x="3" y="4" width="18" height="16" rx="2.5" />
+                    <circle cx="9" cy="9.5" r="1.5" />
+                    <path d="m21 16.5-5-5-6 6-3-3-4 4" />
+                  </svg>
+                  {% endif %}
+                </div>
+                <div>
+                  <div class="seller-queue-product">{{ product.name }}</div>
+                  <div class="seller-stock-warn">
+                    {% if product.stock_quantity == 0 %}
+                    Out of stock
+                    {% else %}
+                    Only {{ product.stock_quantity }} remaining in studio
+                    {% endif %}
+                  </div>
+                </div>
+              </div>
+
+              <form method="POST" action="{% url 'artisan_listing_stock' product.id %}">
+                {% csrf_token %}
+                <input type="hidden" name="delta" value="1" />
+                <input type="hidden" name="next" value="dashboard" />
+                <button type="submit" class="btn-seller-row-action">
+                  +1 Restock
+                </button>
+              </form>
+            </div>
+            {% empty %}
+            <div class="seller-empty-inline">
+              All of your pieces are comfortably stocked.
+            </div>
+            {% endfor %}
+          </div>
+        </div>
+      </div>
+
+      <div class="col-12 col-lg-6">
+        <div class="seller-panel h-100">
+          <div class="seller-panel-head">
+            <div>
+              <span class="seller-panel-eyebrow">DIRECT FROM BUYERS</span>
+              <h2 class="seller-panel-title">Recent Collector Activity</h2>
+            </div>
+            <span class="seller-kpi-accent">{{ total_orders_count }} total</span>
+          </div>
+
+          <div class="seller-queue-list">
+            {% for item in recent_buyer_orders %}
+            <div class="seller-note-card">
+              <div class="seller-note-head">
+                <span class="seller-note-meta">
+                  <strong>{{ item.order.full_name }}</strong> &middot; {{ item.product_name }}
+                </span>
+                <span class="seller-note-time">{{ item.order.created_at|timesince }} ago</span>
+              </div>
+              <p class="seller-note-body">
+                Ordered {{ item.quantity }} piece{{ item.quantity|pluralize }} to
+                {{ item.order.city }}, {{ item.order.state }} &mdash; ₹{{ item.subtotal|floatformat:0 }}.
+              </p>
+              <a href="{% url 'artisan_orders' %}" class="seller-kpi-link">
+                Manage Order &rarr;
+              </a>
+            </div>
+            {% empty %}
+            <div class="seller-empty-inline">
+              New buyer orders and activity will appear here.
+            </div>
+            {% endfor %}
+          </div>
+        </div>
+      </div>
+    </div>
+    </div>
   </div>
+</section>
 
-  {% else %}
+{% if artisan and artisan.verification_status == 'APPROVED' %}
+{% include 'partials/new_listing_modal.html' %}
+{% endif %}
 
-  <div class="alert alert-danger">
-    Your artisan profile has been rejected. Please contact the administrator.
-  </div>
+{% endblock %}
 
-  {% endif %}
+{% block extra_scripts %}
+<script>
+  (function () {
+    const buttons = document.querySelectorAll(".seller-toggle-btn");
+    const chartMonths = document.getElementById("chartMonths");
+    const chartWeeks = document.getElementById("chartWeeks");
+    const totalLabel = document.getElementById("perfTotalLabel");
+    const totals = {
+      months: "Total: ₹{{ six_month_total }}",
+      weeks: "Total: ₹{{ four_week_total }}",
+    };
 
-  <div class="card p-4 mt-4">
-    <h4>Your Artisan Profile</h4>
-
-    <p>Username: {{ user.username }}</p>
-
-    <p>Specialization: {{ user.artisan_profile.specialization }}</p>
-
-    <p>Location: {{ user.artisan_profile.location }}</p>
-
-    <p>Experience: {{ user.artisan_profile.experience }} years</p>
-  </div>
-  <!-- Order Management -->
-  <div class="card shadow-sm p-4 mt-4">
-    <h4>Order Management</h4>
-
-    <p class="text-muted">
-      View customer orders, manage fulfilment and track product deliveries.
-    </p>
-
-    <a href="{% url 'artisan_orders' %}" class="btn btn-dark">
-      Manage Orders
-    </a>
-  </div>
-</div>
-
+    buttons.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const target = btn.getAttribute("data-chart-target");
+        buttons.forEach((b) => b.classList.remove("is-active"));
+        btn.classList.add("is-active");
+        if (chartMonths && chartWeeks) {
+          chartMonths.classList.toggle("d-none", target !== "months");
+          chartWeeks.classList.toggle("d-none", target !== "weeks");
+        }
+        if (totalLabel && totals[target]) {
+          totalLabel.textContent = totals[target];
+        }
+      });
+    });
+  })();
+</script>
 {% endblock %}

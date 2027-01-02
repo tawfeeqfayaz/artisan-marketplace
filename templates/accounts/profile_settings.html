@@ -1,0 +1,274 @@
+{% extends 'base.html' %}
+
+{% block title %}Profile &amp; Addresses | Craftopia{% endblock %}
+
+{% block content %}
+
+<section class="collector-page">
+  <div class="container">
+    <div class="row g-4 g-xl-5 align-items-start">
+      <div class="col-12 col-lg-3">
+        {% include 'partials/collector_sidebar.html' %}
+      </div>
+
+      <div class="col-12 col-lg-9">
+        <div class="collector-main-head">
+          <div>
+            <span class="collector-eyebrow">ACCOUNT SETTINGS</span>
+            <h1 class="collector-main-title">Profile &amp; Addresses</h1>
+          </div>
+        </div>
+
+        <hr class="collector-divider" />
+
+        <!-- Collector Details Card -->
+        <div class="collector-section-card mb-4">
+          <div class="d-flex align-items-center justify-content-between gap-2 mb-3">
+            <div>
+              <span class="collector-eyebrow">PERSONAL INFORMATION</span>
+              <h2 class="collector-panel-title">Collector Details</h2>
+            </div>
+            <span class="seller-order-sub fw-medium">Verified Email</span>
+          </div>
+
+          <hr class="collector-inner-divider" />
+
+          <form method="POST" action="{% url 'profile_settings' %}">
+            {% csrf_token %}
+            <div class="row g-3 mb-4">
+              <div class="col-12 col-sm-6">
+                <label class="collector-field-label">Full Name</label>
+                <input
+                  type="text"
+                  name="full_name"
+                  value="{{ user.get_full_name|default:user.username }}"
+                  class="collector-input"
+                  required
+                />
+              </div>
+              <div class="col-12 col-sm-6">
+                <label class="collector-field-label">Email Address</label>
+                <input
+                  type="email"
+                  name="email"
+                  value="{{ user.email }}"
+                  class="collector-input"
+                  required
+                />
+              </div>
+              <div class="col-12 col-sm-6">
+                <label class="collector-field-label">Phone Number (for Courier Updates)</label>
+                <input
+                  type="tel"
+                  name="phone_number"
+                  value="{{ user.phone_number }}"
+                  placeholder="+91 98204 55120"
+                  class="collector-input"
+                />
+              </div>
+              <div class="col-12 col-sm-6">
+                <label class="collector-field-label">City &amp; Region</label>
+                <input
+                  type="text"
+                  name="city_region"
+                  value="{{ user.city_region }}"
+                  placeholder="Mumbai, Maharashtra"
+                  class="collector-input"
+                />
+              </div>
+            </div>
+
+            <div class="mb-4">
+              <label class="collector-field-label mb-2">
+                Favorite Craft Disciplines (for Studio Notes)
+              </label>
+              <div class="d-flex flex-wrap gap-2">
+                {% for craft in craft_options %}
+                <label class="collector-craft-chip {% if craft in selected_crafts %}is-selected{% endif %}">
+                  <input
+                    type="checkbox"
+                    name="favorite_crafts"
+                    value="{{ craft }}"
+                    class="d-none js-craft-check"
+                    {% if craft in selected_crafts %}checked{% endif %}
+                  />
+                  <span class="js-craft-mark {% if craft not in selected_crafts %}d-none{% endif %}">&#10003;</span>
+                  <span>{{ craft }}</span>
+                </label>
+                {% endfor %}
+              </div>
+            </div>
+
+            <div class="collector-toggle-box mb-4">
+              <div>
+                <div class="collector-toggle-title">Small-Batch Studio Drops</div>
+                <div class="collector-toggle-sub">
+                  Receive quiet email dispatches when artisans release new work.
+                </div>
+              </div>
+              <label class="collector-switch">
+                <input
+                  type="checkbox"
+                  name="studio_drops_opt_in"
+                  {% if user.studio_drops_opt_in %}checked{% endif %}
+                />
+                <span class="collector-switch-slider"></span>
+              </label>
+            </div>
+
+            <div class="d-flex justify-content-end">
+              <button type="submit" class="btn-seller-primary">
+                Save Profile Changes
+              </button>
+            </div>
+          </form>
+        </div>
+
+        <!-- Saved Shipping Addresses Card -->
+        <div class="collector-section-card">
+          <div class="d-flex align-items-center justify-content-between gap-2 flex-wrap mb-3">
+            <div>
+              <span class="collector-eyebrow">DIRECT STUDIO DELIVERY</span>
+              <h2 class="collector-panel-title">Saved Shipping Addresses</h2>
+            </div>
+            <button
+              type="button"
+              class="btn-studio-dark"
+              data-bs-toggle="modal"
+              data-bs-target="#addAddressModal"
+            >
+              + Add Address
+            </button>
+          </div>
+
+          <hr class="collector-inner-divider" />
+
+          {% if addresses %}
+          <div class="row g-3">
+            {% for addr in addresses %}
+            <div class="col-12 col-md-6">
+              <div class="collector-addr-card {% if addr.is_default %}is-default{% endif %}">
+                <div class="d-flex align-items-start justify-content-between gap-2 mb-2">
+                  <h3 class="collector-addr-label mb-0">{{ addr.label }}</h3>
+                  {% if addr.is_default %}
+                  <span class="collector-default-badge">DEFAULT</span>
+                  {% endif %}
+                </div>
+                <div class="collector-addr-name">{{ addr.full_name }}</div>
+                <div class="collector-addr-text">
+                  {{ addr.street }}<br />
+                  {{ addr.city }}, {{ addr.state }} {{ addr.postal_code }}
+                </div>
+                {% if addr.phone_number %}
+                <div class="collector-addr-text mt-1">{{ addr.phone_number }}</div>
+                {% endif %}
+
+                <div class="d-flex align-items-center justify-content-between gap-2 mt-3 pt-2 border-top" style="border-color: #ebe2d5 !important;">
+                  {% if not addr.is_default %}
+                  <form method="POST" action="{% url 'set_default_address' addr.id %}">
+                    {% csrf_token %}
+                    <button type="submit" class="studio-inline-edit">Set as Default</button>
+                  </form>
+                  {% else %}
+                  <span class="small text-muted">Primary delivery address</span>
+                  {% endif %}
+
+                  <form method="POST" action="{% url 'delete_saved_address' addr.id %}" onsubmit="return confirm('Remove this saved address?');">
+                    {% csrf_token %}
+                    <button type="submit" class="seller-action-remove">Remove</button>
+                  </form>
+                </div>
+              </div>
+            </div>
+            {% endfor %}
+          </div>
+          {% else %}
+          <div class="seller-empty-inline">
+            No saved shipping addresses yet. Add one for faster checkout.
+          </div>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Add Shipping Address Modal -->
+<div class="modal fade" id="addAddressModal" tabindex="-1" aria-labelledby="addAddrLabel" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content seller-modal-content">
+      <div class="seller-modal-header">
+        <div>
+          <span class="seller-panel-eyebrow">NEW ADDRESS</span>
+          <h2 class="seller-panel-title mb-0" id="addAddrLabel">Add Shipping Address</h2>
+        </div>
+        <button type="button" class="pd-modal-close position-static" data-bs-dismiss="modal" aria-label="Close">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M18 6 6 18" />
+            <path d="m6 6 12 12" />
+          </svg>
+        </button>
+      </div>
+      <form method="POST" action="{% url 'add_saved_address' %}">
+        {% csrf_token %}
+        <div class="seller-modal-body">
+          <div class="row g-3">
+            <div class="col-6">
+              <label class="auth-label">Label</label>
+              <input type="text" name="label" value="Home" class="auth-input" placeholder="Home, Studio..." required />
+            </div>
+            <div class="col-6">
+              <label class="auth-label">Full Name</label>
+              <input type="text" name="full_name" value="{{ user.get_full_name|default:user.username }}" class="auth-input" required />
+            </div>
+            <div class="col-12">
+              <label class="auth-label">Phone Number</label>
+              <input type="tel" name="phone_number" value="{{ user.phone_number }}" class="auth-input" />
+            </div>
+            <div class="col-12">
+              <label class="auth-label">Street Address<span class="auth-required">*</span></label>
+              <input type="text" name="street" class="auth-input" placeholder="14 Pali Hill Road, Bandra West" required />
+            </div>
+            <div class="col-6">
+              <label class="auth-label">City<span class="auth-required">*</span></label>
+              <input type="text" name="city" class="auth-input" required />
+            </div>
+            <div class="col-6">
+              <label class="auth-label">State<span class="auth-required">*</span></label>
+              <input type="text" name="state" class="auth-input" required />
+            </div>
+            <div class="col-6">
+              <label class="auth-label">Postal Code<span class="auth-required">*</span></label>
+              <input type="text" name="postal_code" class="auth-input" required />
+            </div>
+            <div class="col-6 d-flex align-items-end pb-2">
+              <label class="auth-remember">
+                <input type="checkbox" name="is_default" class="auth-checkbox" />
+                <span>Set as default</span>
+              </label>
+            </div>
+          </div>
+        </div>
+        <div class="seller-modal-footer">
+          <button type="button" class="btn-seller-row-action" data-bs-dismiss="modal">Cancel</button>
+          <button type="submit" class="btn-seller-primary">Save Address</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+  document.querySelectorAll(".js-craft-check").forEach((cb) => {
+    cb.addEventListener("change", () => {
+      const chip = cb.closest(".collector-craft-chip");
+      const mark = chip ? chip.querySelector(".js-craft-mark") : null;
+      if (chip) chip.classList.toggle("is-selected", cb.checked);
+      if (mark) mark.classList.toggle("d-none", !cb.checked);
+    });
+  });
+</script>
+{% endblock %}

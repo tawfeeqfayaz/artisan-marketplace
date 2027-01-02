@@ -1,0 +1,21 @@
+{% extends 'base.html' %}
+
+{% block title %}Page Not Found | Craftopia{% endblock %}
+
+{% block content %}
+<section class="err-page">
+  <div class="container">
+    <div class="err-card">
+      <span class="err-code">404</span>
+      <h1 class="err-title">We couldn't find that page.</h1>
+      <p class="err-text">
+        The handcrafted piece or studio link you followed may have moved or is no longer available.
+      </p>
+      <div class="d-flex justify-content-center gap-3 flex-wrap">
+        <a href="{% url 'home' %}" class="btn-seller-primary">Back to Home</a>
+        <a href="{% url 'product_list' %}" class="btn-seller-row-action">Explore Collection</a>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

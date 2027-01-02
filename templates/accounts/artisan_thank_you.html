@@ -1,0 +1,127 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Application Submitted | Craftopia{% endblock %}
+
+{% block content %}
+
+<section class="thankyou-page">
+  <div class="container">
+    <!-- Banner Card -->
+    <div class="ty-hero-card">
+      <img
+        src="{% static 'images/artisan-thank-you-banner.jpg' %}"
+        alt="Craftopia artisan illustration surrounded by handmade craft supplies"
+        class="ty-hero-img"
+      />
+      <div class="ty-hero-overlay">
+        <h1 class="ty-hero-title">Thank You for Joining Craftopia!</h1>
+        <p class="ty-hero-subtitle">
+          Your application has been submitted successfully and is under review.
+          Our team will review your application to ensure all information is
+          complete and meets our standards. This process typically takes
+          <strong>1&ndash;3 business days</strong>. You will receive an email
+          notification once your application has been reviewed. If approved, you
+          can start setting up your shop and listing products immediately.
+        </p>
+      </div>
+    </div>
+
+    <!-- 3 Resource Columns -->
+    <div class="row g-4 justify-content-center ty-resources">
+      <div class="col-12 col-md-4">
+        <div class="ty-resource-card">
+          <div class="ty-resource-icon" aria-hidden="true">
+            <svg width="46" height="46" viewBox="0 0 48 48" fill="none">
+              <rect x="6" y="10" width="36" height="28" rx="4" fill="#eef0fb" stroke="#b9c0e6" stroke-width="1.5" />
+              <rect x="6" y="10" width="36" height="8" rx="3" fill="#c7cef2" />
+              <circle cx="12" cy="14" r="1.5" fill="#e1711d" />
+              <circle cx="17" cy="14" r="1.5" fill="#f5a623" />
+              <circle cx="22" cy="14" r="1.5" fill="#0c6e45" />
+              <text x="24" y="30" text-anchor="middle" font-family="Montserrat, Arial, sans-serif" font-size="10.5" font-weight="700" fill="#1e2445">BLOG</text>
+            </svg>
+          </div>
+          <h2 class="ty-resource-title">Seller Blog</h2>
+          <p class="ty-resource-desc">
+            Check out our blog for articles on how to succeed as a seller,
+            marketing tips, and more.
+          </p>
+        </div>
+      </div>
+
+      <div class="col-12 col-md-4">
+        <div class="ty-resource-card">
+          <div class="ty-resource-icon" aria-hidden="true">
+            <svg width="46" height="46" viewBox="0 0 48 48" fill="none">
+              <rect x="12" y="7" width="24" height="34" rx="3" fill="#2ea8dc" />
+              <rect x="12" y="7" width="5" height="34" rx="2" fill="#1b7fa8" />
+              <rect x="16" y="33" width="18" height="6" rx="1.5" fill="#ffffff" />
+              <text x="25.5" y="26" text-anchor="middle" font-family="Playfair Display, Georgia, serif" font-style="italic" font-size="18" font-weight="700" fill="#ffffff">i</text>
+            </svg>
+          </div>
+          <h2 class="ty-resource-title">Seller Guides</h2>
+          <p class="ty-resource-desc">
+            Explore our comprehensive guides to learn how to set up your shop,
+            list products, and maximize your sales.
+          </p>
+        </div>
+      </div>
+
+      <div class="col-12 col-md-4">
+        <div class="ty-resource-card">
+          <div class="ty-resource-icon" aria-hidden="true">
+            <svg width="46" height="46" viewBox="0 0 48 48" fill="none">
+              <circle cx="20" cy="19" r="7" fill="#ffd2b8" stroke="#1f232f" stroke-width="1.6" />
+              <path d="M13 18a7 7 0 0 1 14 0" stroke="#1f232f" stroke-width="3" />
+              <path d="M27 19v2a3 3 0 0 1-3 3" stroke="#1f232f" stroke-width="1.6" stroke-linecap="round" />
+              <rect x="12" y="29" width="16" height="9" rx="2" fill="#e1711d" stroke="#1f232f" stroke-width="1.6" />
+              <rect x="15" y="32" width="10" height="6" rx="1" fill="#ffffff" />
+              <rect x="27" y="10" width="14" height="10" rx="2.5" fill="#d9edf7" stroke="#1f232f" stroke-width="1.5" />
+              <path d="M30 14h8M30 17h5" stroke="#1f232f" stroke-width="1.5" stroke-linecap="round" />
+            </svg>
+          </div>
+          <h2 class="ty-resource-title">Customer Support</h2>
+          <p class="ty-resource-desc">
+            If you have any questions or need help with your application, please
+            contact our support team.
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Stay Connected -->
+    <div class="ty-social-block">
+      <h3 class="ty-social-title">Stay connected</h3>
+      <p class="ty-social-desc">
+        Follow us on social media for updates, tips, and inspiration from our
+        artisan community.
+      </p>
+      <div class="ty-social-icons">
+        <a href="#" class="site-footer-social" aria-label="YouTube">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M21.58 7.19a2.5 2.5 0 0 0-1.76-1.77C18.25 5 12 5 12 5s-6.25 0-7.82.42a2.5 2.5 0 0 0-1.76 1.77C2 8.76 2 12 2 12s0 3.24.42 4.81a2.5 2.5 0 0 0 1.76 1.77C5.75 19 12 19 12 19s6.25 0 7.82-.42a2.5 2.5 0 0 0 1.76-1.77C22 15.24 22 12 22 12s0-3.24-.42-4.81ZM10 15.05V8.95L15.2 12 10 15.05Z" />
+          </svg>
+        </a>
+        <a href="#" class="site-footer-social" aria-label="Facebook">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M20 2H4a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h8.62v-7.75h-2.6v-3.02h2.6V9.01c0-2.58 1.58-3.99 3.88-3.99 1.1 0 2.05.08 2.33.12v2.7h-1.6c-1.25 0-1.5.6-1.5 1.47v1.92h2.99l-.39 3.02h-2.6V22H20a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2Z" />
+          </svg>
+        </a>
+        <a href="#" class="site-footer-social" aria-label="Twitter">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M20 2H4a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2Zm-2.3 7.5c.01.14.01.28.01.42 0 4.28-3.26 9.21-9.21 9.21a9.16 9.16 0 0 1-4.96-1.45c.26.03.52.04.78.04a6.5 6.5 0 0 0 4.02-1.38 3.24 3.24 0 0 1-3.03-2.25c.2.04.41.06.61.06.3 0 .59-.04.86-.11a3.24 3.24 0 0 1-2.6-3.17v-.04c.43.24.94.39 1.47.41a3.24 3.24 0 0 1-1-4.33 9.19 9.19 0 0 0 6.67 3.38 3.24 3.24 0 0 1 5.52-2.95 6.46 6.46 0 0 0 2.06-.79 3.25 3.25 0 0 1-1.42 1.79 6.46 6.46 0 0 0 1.86-.51 6.56 6.56 0 0 1-1.63 1.68Z" />
+          </svg>
+        </a>
+        <a href="#" class="site-footer-social" aria-label="Instagram">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="3" y="3" width="18" height="18" rx="5" />
+            <circle cx="12" cy="12" r="4" />
+            <circle cx="17.2" cy="6.8" r="1" fill="currentColor" stroke="none" />
+          </svg>
+        </a>
+      </div>
+    </div>
+  </div>
+</section>
+
+{% endblock %}

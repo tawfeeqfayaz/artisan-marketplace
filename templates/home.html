@@ -1,183 +1,579 @@
-{% extends 'base.html' %} {% load static %} {% block title %} KalaSetu |
-Discover Handmade Treasures {% endblock %} {% block content %}
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Craftopia | Discover Handmade Treasures{% endblock %}
+
+{% block body_class %}has-hero-navbar{% endblock %}
+
+{% block content %}
 
 <!-- Hero Section -->
 
 <section class="hero-section">
   <div class="container">
-    <div class="row align-items-center">
-      <div class="col-lg-7">
-        <span class="hero-tag"> CELEBRATING TRADITIONAL CRAFTSMANSHIP </span>
-
-        <h1>
-          Every Craft Has a Story.
-          <span>Every Artisan Has a Legacy.</span>
+    <div class="row align-items-center g-4 g-lg-5 hero-grid">
+      <div class="col-12 col-lg-6 hero-text-col">
+        <h1 class="hero-title">
+          <span class="hero-line">Objects shaped by</span>
+          <span class="hero-line"><span class="hero-accent">slow craft</span> and human</span>
+          <span class="hero-line">hands.</span>
         </h1>
 
-        <p>
+        <p class="hero-subtitle">
           Discover authentic handmade treasures created by talented local
           artisans. Support traditional craftsmanship and bring home something
           meaningful.
         </p>
 
-        <a href="#featured-products" class="btn btn-dark btn-lg">
-          Explore Handicrafts
+        <a href="#collection" class="btn-hero-cta">
+          <span>Explore Handicrafts</span>
+          <svg
+            class="btn-hero-chevron"
+            width="16"
+            height="16"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <path d="m9 18 6-6-6-6" />
+          </svg>
         </a>
       </div>
+
+      <div class="col-12 col-lg-6 hero-media-col">
+        <img
+          src="{% static 'images/hero-potter-illustration.png' %}"
+          alt="Artisan potter holding a handmade ceramic vase over a pottery wheel"
+          class="hero-illustration-img"
+        />
+      </div>
     </div>
   </div>
 </section>
 
-<!-- Categories Section -->
+<!-- The Collection Section -->
 
-<section class="section-padding">
+<section class="collection-section" id="collection">
   <div class="container">
-    <div class="section-heading">
-      <span>EXPLORE OUR COLLECTION</span>
+    <!-- Top Header & Search -->
+    <div class="collection-header">
+      <h2 class="collection-title">The Collection</h2>
 
-      <h2>Shop By Category</h2>
-
-      <p>Discover traditional craftsmanship across different categories.</p>
+      <div class="collection-search-wrap">
+        <svg
+          class="collection-search-icon"
+          width="16"
+          height="16"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <circle cx="11" cy="11" r="8" />
+          <path d="m21 21-4.3-4.3" />
+        </svg>
+        <input
+          type="text"
+          id="collectionSearch"
+          class="collection-search-input"
+          placeholder="Search piece, craft, or city..."
+          aria-label="Search piece, craft, or city"
+        />
+      </div>
     </div>
 
-    <div class="row g-4">
-      {% for category in categories %}
+    <!-- Category Filter Bar -->
+    <div class="collection-filters" role="tablist" aria-label="Filter by category">
+      <button
+        type="button"
+        class="collection-filter-pill is-active"
+        data-filter-category="all"
+      >
+        All
+      </button>
 
-      <div class="col-6 col-md-4 col-lg-3">
-        <div class="category-card">
-          <h5>{{ category.name }}</h5>
-
-          <p>{{ category.description|truncatewords:12 }}</p>
-        </div>
-      </div>
-
-      {% empty %}
-
-      <div class="col-12">
-        <p>No categories available yet.</p>
-      </div>
-
+      {% for category in visible_categories %}
+      <button
+        type="button"
+        class="collection-filter-pill"
+        data-filter-category="{{ category.name|lower }}"
+      >
+        {{ category.name }}
+      </button>
       {% endfor %}
+
+      <a href="{% url 'product_list' %}" class="collection-more-link">
+        <span>More</span>
+        <svg
+          width="14"
+          height="14"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <path d="m9 18 6-6-6-6" />
+        </svg>
+      </a>
     </div>
-  </div>
-</section>
 
-<!-- Featured Products -->
+    <!-- Product Grid -->
+    <div class="row g-4 collection-grid" id="collectionGrid">
+      {% for product in products %}
+      <div
+        class="col-12 col-sm-6 col-lg-4 collection-col"
+        data-category="{{ product.category.name|lower }}"
+        data-search="{{ product.name|lower }} {{ product.category.name|lower }} {{ product.artisan.user.get_full_name|default:product.artisan.user.username|lower }} {{ product.artisan.location|lower }}"
+      >
+        <article
+          class="collection-card js-product-modal-trigger"
+          role="button"
+          tabindex="0"
+          data-product-id="{{ product.id }}"
+          data-name="{{ product.name }}"
+          data-category="{{ product.category.name }}"
+          data-price="{{ product.price|floatformat:0 }}"
+          data-price-raw="{{ product.price }}"
+          data-artisan="{{ product.artisan.user.get_full_name|default:product.artisan.user.username }}"
+          data-studio="{{ product.artisan.display_shop_name }}"
+          data-studio-url="{% url 'artisan_public_profile' product.artisan.id %}"
+          data-location="{{ product.artisan.location }}"
+          data-stock="{{ product.stock_quantity }}"
+          data-materials="{{ product.materials }}"
+          data-dimensions="{{ product.dimensions }}"
+          data-dispatch="{{ product.artisan.dispatch_window|default:'3–5 business days' }}"
+          data-care-notes="{{ product.care_notes }}"
+          data-description="{{ product.description }}"
+          data-image="{% if product.image %}{{ product.image.url }}{% endif %}"
+          data-gallery="{{ product.gallery_json }}"
+          data-detail-url="{% url 'product_detail' product.id %}"
+          data-cart-url="{% url 'add_to_cart' product.id %}"
+          data-wishlist-url="{% url 'add_to_wishlist' product.id %}"
+          data-wishlisted="{% if product.id in wishlisted_product_ids %}true{% else %}false{% endif %}"
+          aria-label="View details for {{ product.name }}"
+        >
+          <div class="collection-card-media">
+            {% if product.image %}
+            <img
+              src="{{ product.image.url }}"
+              alt="{{ product.name }}"
+              class="collection-card-img"
+              loading="lazy"
+            />
+            {% else %}
+            <div class="collection-card-placeholder" aria-hidden="true">
+              <svg
+                width="68"
+                height="68"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="#2c2f36"
+                stroke-width="1.2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <rect x="3" y="4" width="18" height="16" rx="2.5" />
+                <circle cx="9" cy="9.5" r="1.6" />
+                <path d="m21 16.5-5-5-6 6-3-3-4 4" />
+              </svg>
+            </div>
+            {% endif %}
 
-<section class="section-padding product-section" id="featured-products">
-  <div class="container">
-    <div class="section-heading">
-      <span>HANDPICKED FOR YOU</span>
+            <!-- Hover Quick Actions Strip -->
+            <div class="collection-quick-actions" aria-label="Quick actions">
+              {% if is_buyer_mode %}
+              <form method="POST" action="{% url 'add_to_cart' product.id %}" class="d-inline">
+                {% csrf_token %}
+                <input type="hidden" name="quantity" value="1" />
+                <input type="hidden" name="next" value="/#collection" />
+                <button
+                  type="submit"
+                  class="quick-action-btn"
+                  title="{% if product.stock_quantity < 1 %}Out of stock — save to wishlist{% else %}Add to cart{% endif %}"
+                  aria-label="Add {{ product.name }} to cart"
+                >
+                  <svg
+                    width="19"
+                    height="19"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.6"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    aria-hidden="true"
+                  >
+                    <path
+                      d="M5.5 9.5L4.5 20a1 1 0 0 0 1 1h13a1 1 0 0 0 1-1l-1-10.5a1 1 0 0 0-1-.9H6.5a1 1 0 0 0-1 .9Z"
+                    />
+                    <path d="M8.5 8.6V7a3.5 3.5 0 0 1 7 0v1.6" />
+                  </svg>
+                </button>
+              </form>
 
-      <h2>Featured Handicrafts</h2>
+              <form method="POST" action="{% url 'add_to_wishlist' product.id %}" class="d-inline">
+                {% csrf_token %}
+                <input type="hidden" name="next" value="/#collection" />
+                <button
+                  type="submit"
+                  class="quick-action-btn {% if product.id in wishlisted_product_ids %}is-wishlisted{% endif %}"
+                  title="{% if product.id in wishlisted_product_ids %}In wishlist{% else %}Add to wishlist{% endif %}"
+                  aria-label="Add {{ product.name }} to wishlist"
+                >
+                  <svg
+                    width="19"
+                    height="19"
+                    viewBox="0 0 24 24"
+                    fill="{% if product.id in wishlisted_product_ids %}currentColor{% else %}none{% endif %}"
+                    stroke="currentColor"
+                    stroke-width="1.6"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    aria-hidden="true"
+                  >
+                    <path
+                      d="M20.4 4.8a5.2 5.2 0 0 0-7.4 0L12 5.8l-1-1a5.2 5.2 0 0 0-7.4 7.4l1 1L12 20.6l7.4-7.4 1-1a5.2 5.2 0 0 0 0-7.4Z"
+                    />
+                  </svg>
+                </button>
+              </form>
+              {% else %}
+              <a
+                href="{% url 'login' %}"
+                class="quick-action-btn"
+                title="Sign in to add to cart"
+                aria-label="Sign in to add to cart"
+              >
+                <svg
+                  width="19"
+                  height="19"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.6"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <path
+                    d="M5.5 9.5L4.5 20a1 1 0 0 0 1 1h13a1 1 0 0 0 1-1l-1-10.5a1 1 0 0 0-1-.9H6.5a1 1 0 0 0-1 .9Z"
+                  />
+                  <path d="M8.5 8.6V7a3.5 3.5 0 0 1 7 0v1.6" />
+                </svg>
+              </a>
 
-      <p>Explore unique creations made with passion and skill.</p>
-    </div>
+              <a
+                href="{% url 'login' %}"
+                class="quick-action-btn"
+                title="Sign in to add to wishlist"
+                aria-label="Sign in to add to wishlist"
+              >
+                <svg
+                  width="19"
+                  height="19"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.6"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <path
+                    d="M20.4 4.8a5.2 5.2 0 0 0-7.4 0L12 5.8l-1-1a5.2 5.2 0 0 0-7.4 7.4l1 1L12 20.6l7.4-7.4 1-1a5.2 5.2 0 0 0 0-7.4Z"
+                  />
+                </svg>
+              </a>
+              {% endif %}
 
-    <div class="row g-4">
-      {% for product in featured_products %}
-
-      <div class="col-6 col-md-4 col-lg-3">
-        <div class="product-card">
-          {% if product.image %}
-
-          <img src="{{ product.image.url }}" alt="{{ product.name }}" />
-
-          {% else %}
-
-          <div class="product-placeholder">Handmade Creation</div>
-
-          {% endif %}
-
-          <div class="product-info">
-            <small> {{ product.category.name }} </small>
-
-            <h5>{{ product.name }}</h5>
-
-            <p>By {{ product.artisan.user.username }}</p>
-
-            <h6>₹{{ product.price }}</h6>
+              <button
+                type="button"
+                class="quick-action-btn js-share-product"
+                data-share-url="{% url 'product_detail' product.id %}"
+                data-share-title="{{ product.name }}"
+                title="Share product"
+                aria-label="Share {{ product.name }}"
+              >
+                <svg
+                  width="18"
+                  height="18"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.6"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <circle cx="18" cy="5" r="2.5" />
+                  <circle cx="6" cy="12" r="2.5" />
+                  <circle cx="18" cy="19" r="2.5" />
+                  <path d="m8.3 13.3 7.4 4.4" />
+                  <path d="m15.7 6.3-7.4 4.4" />
+                </svg>
+              </button>
+            </div>
           </div>
-        </div>
-      </div>
 
+          <div class="collection-card-body">
+            <div class="collection-card-meta">
+              <span class="collection-card-category">{{ product.category.name }}</span>
+              <span class="collection-card-price">₹ {{ product.price|floatformat:0 }}</span>
+            </div>
+            <h3 class="collection-card-title">{{ product.name }}</h3>
+            <p class="collection-card-artisan">
+              {{ product.artisan.user.get_full_name|default:product.artisan.user.username }} &middot; {{ product.artisan.location }}
+            </p>
+          </div>
+        </article>
+      </div>
       {% empty %}
-
-      <div class="col-12 text-center">
-        <p>Our artisans are preparing beautiful products. Check back soon!</p>
+      <div class="col-12 text-center py-5">
+        <p class="collection-empty-text">
+          Our artisans are preparing beautiful products. Check back soon!
+        </p>
       </div>
-
       {% endfor %}
+    </div>
+
+    <div class="collection-empty-state d-none" id="collectionEmpty">
+      <p class="collection-empty-text">
+        No pieces match your current filter or search.
+      </p>
     </div>
   </div>
 </section>
 
 <!-- Artisan Section -->
 
-<section class="section-padding">
+<section class="artisans-section" id="artisans">
   <div class="container">
-    <div class="section-heading">
-      <span>THE PEOPLE BEHIND THE CRAFT</span>
+    <div class="artisans-header">
+      <div>
+        <h2 class="artisans-title">Featured Artisans</h2>
+        <p class="artisans-subtitle">
+          Every artisan on Craftopia is reviewed and verified for authenticity,
+          material integrity, and small-batch craftsmanship.
+        </p>
+      </div>
 
-      <h2>Meet Our Artisans</h2>
-
-      <p>
-        Every handmade creation carries the dedication and creativity of its
-        maker.
-      </p>
+      <div class="artisans-count-pill">
+        <span class="artisans-count-dot" aria-hidden="true"></span>
+        <span>
+          {{ verified_artisan_count }} Verified Artisan{{ verified_artisan_count|pluralize }}
+        </span>
+      </div>
     </div>
 
     <div class="row g-4">
       {% for artisan in featured_artisans %}
-
-      <div class="col-md-3">
-        <div class="artisan-card">
+      <div class="col-12 col-sm-6 col-lg-3">
+        <article class="artisan-showcase-card">
           {% if artisan.profile_image %}
-
           <img
             src="{{ artisan.profile_image.url }}"
-            alt="{{ artisan.user.username }}"
+            alt="{{ artisan.user.get_full_name|default:artisan.user.username }}"
+            class="artisan-showcase-img"
+            loading="lazy"
           />
-
           {% else %}
-
-          <div class="artisan-placeholder">Artisan</div>
-
+          <div class="artisan-showcase-placeholder" aria-hidden="true">
+            <svg
+              width="72"
+              height="72"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="rgba(255,255,255,0.45)"
+              stroke-width="1.2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <circle cx="12" cy="8" r="4" />
+              <path d="M5 20a7 7 0 0 1 14 0" />
+            </svg>
+          </div>
           {% endif %}
 
-          <h5>{{ artisan.user.username }}</h5>
+          <span class="artisan-specialty-pill">
+            {{ artisan.specialization }}
+          </span>
 
-          <p>{{ artisan.specialization }}</p>
+          <div class="artisan-showcase-overlay">
+            <h3 class="artisan-showcase-name">
+              {{ artisan.user.get_full_name|default:artisan.user.username }}
+            </h3>
 
-          <small>{{ artisan.location }}</small>
-        </div>
+            <div class="artisan-verified-row">
+              <span>Verified Artisan</span>
+              <svg
+                width="16"
+                height="16"
+                viewBox="0 0 24 24"
+                fill="none"
+                aria-hidden="true"
+              >
+                <circle cx="12" cy="12" r="10" fill="#8296f9" />
+                <path
+                  d="m8.5 12.2 2.3 2.3 4.8-4.9"
+                  stroke="#ffffff"
+                  stroke-width="2.2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                />
+              </svg>
+            </div>
+
+            <div class="artisan-location-row">
+              <svg
+                width="15"
+                height="15"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.8"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M12 21s-6-5.3-6-10a6 6 0 1 1 12 0c0 4.7-6 10-6 10Z" />
+                <circle cx="12" cy="11" r="2.2" />
+              </svg>
+              <span>{{ artisan.location }}</span>
+            </div>
+
+            <a
+              href="{% url 'artisan_public_profile' artisan.id %}"
+              class="btn-artisan-works"
+            >
+              View works
+            </a>
+          </div>
+        </article>
       </div>
-
       {% empty %}
-
-      <div class="col-12 text-center">
-        <p>Artisan profiles will appear here.</p>
+      <div class="col-12 text-center py-5">
+        <p class="text-muted mb-0">Artisan profiles will appear here.</p>
       </div>
-
       {% endfor %}
     </div>
   </div>
 </section>
 
-<!-- Community Section -->
+{% if not user.is_authenticated or user.role != 'ARTISAN' %}
+<!-- Join as an Artisan Section -->
 
-<section class="community-section">
-  <div class="container text-center">
-    <span>OUR PURPOSE</span>
+<section class="join-artisan-section" id="join-artisan">
+  <div class="container">
+    <div class="join-artisan-card">
+      <div class="row g-4 g-xl-5 align-items-center">
+        <div class="col-lg-5">
+          <span class="join-artisan-eyebrow">FOR INDEPENDENT MAKERS</span>
+          <h2 class="join-artisan-title">Join as an Artisan</h2>
+          <p class="join-artisan-desc">
+            Share your craft with collectors who value provenance and slow
+            making. Our curation team reviews every application to maintain a
+            thoughtful marketplace.
+          </p>
+          <a href="{% url 'artisan_get_started' %}" class="btn-join-artisan">
+            Apply as an Artisan
+          </a>
+        </div>
 
-    <h2>Preserving Traditions. Empowering Artisans.</h2>
+        <div class="col-lg-7">
+          <div class="row g-3 g-md-4">
+            <div class="col-12 col-md-4">
+              <div class="join-step-card">
+                <span class="join-step-number">01.</span>
+                <h3 class="join-step-title">Apply as an Artisan</h3>
+                <p class="join-step-desc">
+                  Create your artisan profile with your studio name, discipline,
+                  and a brief note on your craft process.
+                </p>
+              </div>
+            </div>
 
-    <p>
-      We believe traditional craftsmanship deserves recognition and
-      opportunities. Our platform connects talented local artisans with
-      customers who appreciate handmade products.
-    </p>
+            <div class="col-12 col-md-4">
+              <div class="join-step-card">
+                <span class="join-step-number">02.</span>
+                <h3 class="join-step-title">Admin Review &amp; Verification</h3>
+                <p class="join-step-desc">
+                  Our curatorial admin reviews your studio application to verify
+                  handmade provenance and quality.
+                </p>
+              </div>
+            </div>
+
+            <div class="col-12 col-md-4">
+              <div class="join-step-card">
+                <span class="join-step-number">03.</span>
+                <h3 class="join-step-title">Unlock Artisan Dashboard</h3>
+                <p class="join-step-desc">
+                  Once approved, access your dedicated dashboard to list pieces,
+                  manage inventory, and fulfill orders.
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
   </div>
 </section>
+{% endif %}
 
+{% endblock %}
+
+{% block extra_scripts %}
+{% include 'partials/product_detail_modal.html' with next_url='/#collection' %}
+<script>
+  (function () {
+    const searchInput = document.getElementById("collectionSearch");
+    const filterButtons = document.querySelectorAll("[data-filter-category]");
+    const cards = document.querySelectorAll(".collection-col");
+    const emptyEl = document.getElementById("collectionEmpty");
+    let activeCategory = "all";
+
+    function applyFilters() {
+      const query = (searchInput ? searchInput.value : "").trim().toLowerCase();
+      let visibleCount = 0;
+
+      cards.forEach((col) => {
+        const cat = col.getAttribute("data-category") || "";
+        const haystack = col.getAttribute("data-search") || "";
+        const matchesCat = activeCategory === "all" || cat === activeCategory;
+        const matchesQuery = !query || haystack.includes(query);
+        const show = matchesCat && matchesQuery;
+        col.classList.toggle("d-none", !show);
+        if (show) visibleCount += 1;
+      });
+
+      if (emptyEl && cards.length > 0) {
+        emptyEl.classList.toggle("d-none", visibleCount > 0);
+      }
+    }
+
+    filterButtons.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        activeCategory = btn.getAttribute("data-filter-category") || "all";
+        filterButtons.forEach((b) => b.classList.remove("is-active"));
+        btn.classList.add("is-active");
+        applyFilters();
+      });
+    });
+
+    if (searchInput) {
+      searchInput.addEventListener("input", applyFilters);
+    }
+  })();
+</script>
 {% endblock %}

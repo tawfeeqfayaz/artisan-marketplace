@@ -1,75 +1,139 @@
-{% extends 'base.html' %} {% block title %}My Orders | KalaSetu{% endblock %}
-{%block content %}
+{% extends 'base.html' %}
 
-<div class="container py-5">
-  <h2 class="mb-4">My Orders</h2>
+{% block title %}My Orders | Craftopia{% endblock %}
 
-  {% if orders %} {% for order in orders %}
+{% block content %}
 
-  <div class="card shadow-sm mb-4">
-    <div class="card-header d-flex justify-content-between">
-      <strong>Order #{{ order.id }}</strong>
+<section class="collector-page">
+  <div class="container">
+    <div class="row g-4 g-xl-5 align-items-start">
+      <div class="col-12 col-lg-3">
+        {% include 'partials/collector_sidebar.html' %}
+      </div>
 
-      <span class="badge bg-secondary"> {{ order.order_status }} </span>
-    </div>
+      <div class="col-12 col-lg-9">
+        <div class="collector-main-head">
+          <div>
+            <span class="collector-eyebrow">COLLECTION HISTORY</span>
+            <h1 class="collector-main-title">My Orders</h1>
+          </div>
 
-    <div class="card-body">
-      <p class="text-muted small">
-        Ordered on: {{ order.created_at|date:"d M Y, h:i A" }}
-      </p>
-
-      {% for item in order.items.all %}
-
-      <div class="d-flex justify-content-between align-items-center mb-3">
-        <div>
-          <strong> {{ item.product_name }} </strong>
-
-          <div class="small text-muted">Quantity: {{ item.quantity }}</div>
-
-          <div class="small">
-            Fulfilment:
-            <span class="badge bg-info text-dark">
-              {{ item.get_item_status_display }}
-            </span>
+          <div class="seller-filter-pills" role="tablist" aria-label="Filter orders">
+            <button type="button" class="seller-filter-pill is-active" data-buyer-order-filter="ALL">All</button>
+            <button type="button" class="seller-filter-pill" data-buyer-order-filter="SHIPPED">In Transit</button>
+            <button type="button" class="seller-filter-pill" data-buyer-order-filter="PREPARING">Preparing</button>
+            <button type="button" class="seller-filter-pill" data-buyer-order-filter="DELIVERED">Delivered</button>
           </div>
         </div>
 
-        <strong> ₹{{ item.subtotal }} </strong>
+        <hr class="collector-divider" />
+
+        {% if orders %}
+        <div class="d-flex flex-column gap-3" id="buyerOrdersList">
+          {% for order in orders %}
+            {% for item in order.items.all %}
+            <article
+              class="collector-order-card"
+              data-order-bucket="{% if item.item_status == 'SHIPPED' %}SHIPPED{% elif item.item_status == 'DELIVERED' %}DELIVERED{% else %}PREPARING{% endif %}"
+            >
+              <div class="d-flex align-items-center justify-content-between gap-3 flex-wrap">
+                <div class="d-flex align-items-center gap-3">
+                  <div class="collector-item-thumb">
+                    {% if item.product.image %}
+                    <img src="{{ item.product.image.url }}" alt="{{ item.product_name }}" />
+                    {% else %}
+                    <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#8c8178" stroke-width="1.4" aria-hidden="true">
+                      <rect x="3" y="4" width="18" height="16" rx="2.5" />
+                      <circle cx="9" cy="9.5" r="1.5" />
+                      <path d="m21 16.5-5-5-6 6-3-3-4 4" />
+                    </svg>
+                    {% endif %}
+                  </div>
+
+                  <div>
+                    <div class="d-flex align-items-center gap-2 flex-wrap mb-1">
+                      <span class="collector-order-num">#CS-{{ order.id }}</span>
+                      {% if item.item_status == 'PENDING' %}
+                      <span class="seller-status-pill is-pending">Pending</span>
+                      {% elif item.item_status == 'PROCESSING' %}
+                      <span class="seller-status-pill is-packing">Preparing</span>
+                      {% elif item.item_status == 'SHIPPED' %}
+                      <span class="seller-status-pill is-packing">In Transit</span>
+                      {% else %}
+                      <span class="seller-status-pill is-shipped">Delivered</span>
+                      {% endif %}
+                      <span class="seller-order-sub">&middot; {{ order.created_at|date:"M d, Y" }}</span>
+                    </div>
+
+                    <h2 class="collector-track-title">{{ item.product_name }}</h2>
+                    <div class="collector-track-meta">
+                      By <strong>{{ item.product.artisan.display_shop_name }}</strong>
+                      ({{ item.product.artisan.location }}) &middot;
+                      Qty {{ item.quantity }} &middot;
+                      <strong>₹{{ item.subtotal|floatformat:0 }}</strong>
+                    </div>
+                    <div class="seller-order-sub mt-1">
+                      Ship to: {{ order.address }}, {{ order.city }}, {{ order.state }} {{ order.postal_code }}
+                      &middot; Payment: {{ order.payment_status }}
+                    </div>
+                  </div>
+                </div>
+
+                <div class="d-flex align-items-center gap-2 flex-wrap">
+                  <a
+                    href="{% url 'artisan_public_profile' item.product.artisan.id %}"
+                    class="btn-seller-row-action"
+                  >
+                    Message Studio
+                  </a>
+                </div>
+              </div>
+            </article>
+            {% endfor %}
+          {% endfor %}
+        </div>
+
+        <div class="collection-empty-state d-none" id="buyerOrdersEmpty">
+          <p class="collection-empty-text">No orders in this status yet.</p>
+        </div>
+        {% else %}
+        <div class="pub-empty-listings">
+          <p class="mb-3">You haven't placed any orders yet.</p>
+          <a href="{% url 'product_list' %}" class="btn-seller-primary">
+            Explore Collection
+          </a>
+        </div>
+        {% endif %}
       </div>
-
-      {% endfor %}
-      <hr />
-
-      <div class="d-flex justify-content-between">
-        <strong>Total Amount</strong>
-
-        <strong>₹{{ order.total_amount }}</strong>
-      </div>
-
-      <p class="mt-3 mb-0">
-        <strong>Payment:</strong>
-        {{ order.payment_status }}
-      </p>
-
-      <p class="mt-1 mb-0">
-        <strong>Delivery Address:</strong>
-        {{ order.address }}, {{ order.city }}, {{ order.state }} - {{
-        order.postal_code }}
-      </p>
     </div>
   </div>
+</section>
 
-  {% endfor %} {% else %}
+{% endblock %}
 
-  <div class="text-center py-5">
-    <h4>You haven't placed any orders yet.</h4>
+{% block extra_scripts %}
+<script>
+  (function () {
+    const btns = document.querySelectorAll("[data-buyer-order-filter]");
+    const cards = document.querySelectorAll("#buyerOrdersList .collector-order-card");
+    const emptyEl = document.getElementById("buyerOrdersEmpty");
 
-    <a href="{% url 'product_list' %}" class="btn btn-dark mt-3">
-      Explore Marketplace
-    </a>
-  </div>
-
-  {% endif %}
-</div>
-
+    btns.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const f = btn.dataset.buyerOrderFilter;
+        btns.forEach((b) => b.classList.remove("is-active"));
+        btn.classList.add("is-active");
+        let shown = 0;
+        cards.forEach((c) => {
+          const match = f === "ALL" || c.dataset.orderBucket === f;
+          c.classList.toggle("d-none", !match);
+          if (match) shown += 1;
+        });
+        if (emptyEl && cards.length > 0) {
+          emptyEl.classList.toggle("d-none", shown > 0);
+        }
+      });
+    });
+  })();
+</script>
 {% endblock %}

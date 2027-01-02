@@ -1,0 +1,165 @@
+{% extends 'base.html' %}
+
+{% block title %}Wishlist | Craftopia{% endblock %}
+
+{% block content %}
+
+<section class="collector-page">
+  <div class="container">
+    <div class="row g-4 g-xl-5 align-items-start">
+      <div class="col-12 col-lg-3">
+        {% include 'partials/collector_sidebar.html' %}
+      </div>
+
+      <div class="col-12 col-lg-9">
+        <!-- Header -->
+        <div class="collector-main-head">
+          <div>
+            <span class="collector-eyebrow">CURATED WISHLIST</span>
+            <h1 class="collector-main-title">
+              Wishlist
+              <span class="wishlist-count-inline">({{ wishlist_items|length }})</span>
+            </h1>
+          </div>
+
+          {% if wishlist_items %}
+          <form method="POST" action="{% url 'move_all_to_cart' %}">
+            {% csrf_token %}
+            <button
+              type="submit"
+              class="btn-seller-row-action"
+              {% if in_stock_count < 1 %}disabled title="No in-stock items available"{% endif %}
+            >
+              Add All to Bag
+            </button>
+          </form>
+          {% endif %}
+        </div>
+
+        <hr class="collector-divider" />
+
+        {% if wishlist_items %}
+        <div class="row g-4">
+          {% for item in wishlist_items %}
+          <div class="col-12 col-sm-6 col-xl-4">
+            <article
+              class="collection-card wishlist-card js-product-modal-trigger"
+              role="button"
+              tabindex="0"
+              data-product-id="{{ item.product.id }}"
+              data-name="{{ item.product.name }}"
+              data-category="{{ item.product.category.name }}"
+              data-price="{{ item.product.price|floatformat:0 }}"
+              data-artisan="{{ item.product.artisan.user.get_full_name|default:item.product.artisan.user.username }}"
+              data-studio="{{ item.product.artisan.display_shop_name }}"
+              data-studio-url="{% url 'artisan_public_profile' item.product.artisan.id %}"
+              data-location="{{ item.product.artisan.location }}"
+              data-stock="{{ item.product.stock_quantity }}"
+              data-materials="{{ item.product.materials }}"
+              data-dimensions="{{ item.product.dimensions }}"
+              data-dispatch="{{ item.product.artisan.dispatch_window|default:'3–5 business days' }}"
+              data-care-notes="{{ item.product.care_notes }}"
+              data-description="{{ item.product.description }}"
+              data-image="{% if item.product.image %}{{ item.product.image.url }}{% endif %}"
+              data-gallery="{{ item.product.gallery_json }}"
+              data-detail-url="{% url 'product_detail' item.product.id %}"
+              data-cart-url="{% url 'add_to_cart' item.product.id %}"
+              data-wishlist-url="{% url 'add_to_wishlist' item.product.id %}"
+              data-wishlisted="true"
+              aria-label="View details for {{ item.product.name }}"
+            >
+              <div class="collection-card-media">
+                {% if item.product.image %}
+                <img
+                  src="{{ item.product.image.url }}"
+                  alt="{{ item.product.name }}"
+                  class="collection-card-img"
+                  loading="lazy"
+                />
+                {% else %}
+                <div class="collection-card-placeholder" aria-hidden="true">
+                  <svg width="68" height="68" viewBox="0 0 24 24" fill="none" stroke="#2c2f36" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="3" y="4" width="18" height="16" rx="2.5" />
+                    <circle cx="9" cy="9.5" r="1.6" />
+                    <path d="m21 16.5-5-5-6 6-3-3-4 4" />
+                  </svg>
+                </div>
+                {% endif %}
+
+                {% if item.product.stock_quantity < 1 %}
+                <span class="wishlist-stock-badge is-out">Out of Stock</span>
+                {% elif item.product.stock_quantity <= 3 %}
+                <span class="wishlist-stock-badge is-low">Only {{ item.product.stock_quantity }} left</span>
+                {% endif %}
+
+                <!-- Remove Heart Button -->
+                <form
+                  method="POST"
+                  action="{% url 'remove_from_wishlist' item.id %}"
+                  class="wishlist-remove-form"
+                >
+                  {% csrf_token %}
+                  <button
+                    type="submit"
+                    class="wishlist-heart-btn"
+                    title="Remove from wishlist"
+                    aria-label="Remove {{ item.product.name }} from wishlist"
+                  >
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="#b85d3b" stroke="#b85d3b" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <path d="M20.4 4.8a5.2 5.2 0 0 0-7.4 0L12 5.8l-1-1a5.2 5.2 0 0 0-7.4 7.4l1 1L12 20.6l7.4-7.4 1-1a5.2 5.2 0 0 0 0-7.4Z" />
+                    </svg>
+                  </button>
+                </form>
+              </div>
+
+              <div class="collection-card-body d-flex flex-column flex-grow-1">
+                <div class="collection-card-meta">
+                  <span class="collection-card-category">{{ item.product.category.name }}</span>
+                  <span class="collection-card-price">₹ {{ item.product.price|floatformat:0 }}</span>
+                </div>
+                <h2 class="collection-card-title">{{ item.product.name }}</h2>
+                <p class="collection-card-artisan mb-3">
+                  {{ item.product.artisan.display_shop_name }} &middot; {{ item.product.artisan.location }}
+                </p>
+
+                <div class="mt-auto">
+                  <form method="POST" action="{% url 'move_to_cart' item.id %}">
+                    {% csrf_token %}
+                    {% if item.product.stock_quantity > 0 %}
+                    <button type="submit" class="btn-seller-primary w-100 py-2" style="font-size: 13.5px;">
+                      Move to Shopping Bag
+                    </button>
+                    {% else %}
+                    <button type="submit" class="btn-seller-primary w-100 py-2" style="font-size: 13.5px;" disabled>
+                      Out of Stock
+                    </button>
+                    {% endif %}
+                  </form>
+                </div>
+              </div>
+            </article>
+          </div>
+          {% endfor %}
+        </div>
+        {% else %}
+        <div class="pub-empty-listings">
+          <h4 class="collection-empty-heading">Your wishlist is empty.</h4>
+          <p class="mb-3">
+            Save your favorite handmade products here. Items removed from your
+            cart or out of stock are also moved here automatically.
+          </p>
+          <a href="{% url 'product_list' %}" class="btn-seller-primary">
+            Explore Collection
+          </a>
+        </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</section>
+
+{% endblock %}
+
+{% block extra_scripts %}
+{% include 'partials/product_detail_modal.html' with next_url=request.get_full_path %}
+{% endblock %}

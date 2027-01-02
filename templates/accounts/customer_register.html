@@ -1,33 +1,304 @@
-{% extends 'base.html' %} {% block title %}Customer Registration |
-KalaSetu{%endblock %} {% block content %}
+{% extends 'base.html' %} {% load static %} {% block title %}Create Account |
+Craftopia{% endblock %} {% block content %}
 
-<div class="container py-5">
-  <div class="row justify-content-center">
-    <div class="col-md-6">
-      <div class="card shadow-sm p-4">
-        <h2 class="mb-4 text-center">Create Customer Account</h2>
+<section class="auth-section">
+  <div class="container">
+    <div class="row align-items-center g-4 g-lg-5">
+      <!-- Left Embroidery Visual -->
+      <div class="col-lg-6 d-none d-lg-block">
+        <div class="auth-visual-frame auth-visual-frame--signup">
+          <img
+            src="{% static 'images/signup.png' %}"
+            alt="Handcrafted floral embroidery hoop"
+            class="auth-visual-img"
+          />
+        </div>
+      </div>
 
-        <p class="text-muted text-center">
-          Join KalaSetu and explore traditional handicrafts.
-        </p>
+      <!-- Right Create Account Form -->
+      <div class="col-12 col-lg-6">
+        <div class="auth-form-wrap ps-lg-4">
+          <h1 class="auth-title">Create account</h1>
+          <p class="auth-subtitle">
+            Already have account?
+            <a
+              href="{% url 'login' %}"
+              class="auth-inline-link auth-inline-link--plain"
+            >
+              Login here
+            </a>
+          </p>
 
-        <form method="POST">
-          {% csrf_token %} {{ form.as_p }}
+          {% if form.non_field_errors %}
+          <div class="alert alert-danger py-2 px-3 small mb-3" role="alert">
+            {% for error in form.non_field_errors %}
+            <div>{{ error }}</div>
+            {% endfor %}
+          </div>
+          {% endif %}
 
-          <button type="submit" class="btn btn-dark w-100 mt-3">
-            Create Account
-          </button>
-        </form>
+          <form method="POST" action="{% url 'customer_register' %}" novalidate>
+            {% csrf_token %}
 
-        <hr />
+            <!-- Name & Email side by side -->
+            <div class="row g-3 auth-field">
+              <div class="col-12 col-sm-6">
+                <label for="{{ form.name.id_for_label }}" class="auth-label">
+                  Name<span class="auth-required">*</span>
+                </label>
+                <input
+                  type="text"
+                  name="{{ form.name.html_name }}"
+                  id="{{ form.name.id_for_label }}"
+                  value="{{ form.name.value|default:'' }}"
+                  placeholder="Enter your name"
+                  autocomplete="name"
+                  class="auth-input {% if form.name.errors %}is-invalid{% endif %}"
+                  required
+                  autofocus
+                />
+                {% for error in form.name.errors %}
+                <div class="auth-error">{{ error }}</div>
+                {% endfor %}
+              </div>
 
-        <p class="text-center mb-0">
-          Already have an account?
-          <a href="{% url 'login' %}">Login here</a>
-        </p>
+              <div class="col-12 col-sm-6">
+                <label for="{{ form.email.id_for_label }}" class="auth-label">
+                  Email<span class="auth-required">*</span>
+                </label>
+                <input
+                  type="email"
+                  name="{{ form.email.html_name }}"
+                  id="{{ form.email.id_for_label }}"
+                  value="{{ form.email.value|default:'' }}"
+                  placeholder="Enter your email"
+                  autocomplete="email"
+                  class="auth-input {% if form.email.errors %}is-invalid{% endif %}"
+                  required
+                />
+                {% for error in form.email.errors %}
+                <div class="auth-error">{{ error }}</div>
+                {% endfor %}
+              </div>
+            </div>
+
+            <!-- Password -->
+            <div class="auth-field">
+              <label for="{{ form.password.id_for_label }}" class="auth-label">
+                Password<span class="auth-required">*</span>
+              </label>
+              <div class="auth-password-wrap">
+                <input
+                  type="password"
+                  name="{{ form.password.html_name }}"
+                  id="{{ form.password.id_for_label }}"
+                  placeholder="Enter your password"
+                  autocomplete="new-password"
+                  class="auth-input auth-input--password {% if form.password.errors %}is-invalid{% endif %}"
+                  required
+                />
+                <button
+                  type="button"
+                  class="auth-password-toggle"
+                  id="toggleSignupPasswordBtn"
+                  aria-label="Show password"
+                  aria-pressed="false"
+                >
+                  <svg
+                    id="signupEyeOffIcon"
+                    width="19"
+                    height="19"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.7"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    aria-hidden="true"
+                  >
+                    <path
+                      d="M10.7 5.1A10.6 10.6 0 0 1 12 5c6.5 0 10 7 10 7a17.6 17.6 0 0 1-2.2 3.2"
+                    />
+                    <path
+                      d="M6.6 6.6A17.7 17.7 0 0 0 2 12s3.5 7 10 7a10.2 10.2 0 0 0 5.4-1.6"
+                    />
+                    <path d="M9.9 9.9a3 3 0 0 0 4.2 4.2" />
+                    <path d="m2 2 20 20" />
+                  </svg>
+                  <svg
+                    id="signupEyeOnIcon"
+                    class="d-none"
+                    width="19"
+                    height="19"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.7"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    aria-hidden="true"
+                  >
+                    <path
+                      d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"
+                    />
+                    <circle cx="12" cy="12" r="3" />
+                  </svg>
+                </button>
+              </div>
+              {% for error in form.password.errors %}
+              <div class="auth-error">{{ error }}</div>
+              {% endfor %}
+            </div>
+
+            <!-- Confirm Password -->
+            <div class="auth-field">
+              <label
+                for="{{ form.confirm_password.id_for_label }}"
+                class="auth-label"
+              >
+                Confirm Password<span class="auth-required">*</span>
+              </label>
+              <div class="auth-password-wrap">
+                <input
+                  type="password"
+                  name="{{ form.confirm_password.html_name }}"
+                  id="{{ form.confirm_password.id_for_label }}"
+                  placeholder="Confirm your password"
+                  autocomplete="new-password"
+                  class="auth-input auth-input--password {% if form.confirm_password.errors %}is-invalid{% endif %}"
+                  required
+                />
+                <button
+                  type="button"
+                  class="auth-password-toggle js-toggle-password"
+                  data-target="{{ form.confirm_password.id_for_label }}"
+                  aria-label="Show confirm password"
+                  aria-pressed="false"
+                >
+                  <svg
+                    class="js-eye-off"
+                    width="19"
+                    height="19"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.7"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    aria-hidden="true"
+                  >
+                    <path
+                      d="M10.7 5.1A10.6 10.6 0 0 1 12 5c6.5 0 10 7 10 7a17.6 17.6 0 0 1-2.2 3.2"
+                    />
+                    <path
+                      d="M6.6 6.6A17.7 17.7 0 0 0 2 12s3.5 7 10 7a10.2 10.2 0 0 0 5.4-1.6"
+                    />
+                    <path d="M9.9 9.9a3 3 0 0 0 4.2 4.2" />
+                    <path d="m2 2 20 20" />
+                  </svg>
+                  <svg
+                    class="js-eye-on d-none"
+                    width="19"
+                    height="19"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.7"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    aria-hidden="true"
+                  >
+                    <path
+                      d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"
+                    />
+                    <circle cx="12" cy="12" r="3" />
+                  </svg>
+                </button>
+              </div>
+              {% for error in form.confirm_password.errors %}
+              <div class="auth-error">{{ error }}</div>
+              {% endfor %}
+            </div>
+
+            <!-- Terms & Conditions -->
+            <div class="auth-meta-row auth-meta-row--terms">
+              <label class="auth-remember">
+                <input
+                  type="checkbox"
+                  name="{{ form.agree_terms.html_name }}"
+                  id="{{ form.agree_terms.id_for_label }}"
+                  class="auth-checkbox"
+                  {% if form.agree_terms.value %}checked{% endif %}
+                  required
+                />
+                <span>
+                  I agree with
+                  <a href="{% url 'info_terms' %}" class="auth-terms-link">Terms &amp; Conditions</a>
+                </span>
+              </label>
+            </div>
+            {% for error in form.agree_terms.errors %}
+            <div class="auth-error auth-error--terms">{{ error }}</div>
+            {% endfor %}
+
+            <!-- Primary Create account button -->
+            <button type="submit" class="btn-auth-primary w-100">
+              Create account
+            </button>
+          </form>
+
+          <!-- Artisan CTA -->
+          <div class="auth-artisan-block">
+            <p class="auth-artisan-prompt">Are you an artisan?</p>
+            <a
+              href="{% url 'artisan_get_started' %}"
+              class="btn-auth-secondary w-100"
+            >
+              Join as Artisan
+            </a>
+          </div>
+        </div>
       </div>
     </div>
   </div>
-</div>
+</section>
 
+{% endblock %} {% block extra_scripts %}
+<script>
+  (function () {
+    function wireToggle(btn, input, eyeOff, eyeOn) {
+      if (!btn || !input) return;
+      btn.addEventListener("click", () => {
+        const showing = input.type === "text";
+        input.type = showing ? "password" : "text";
+        btn.setAttribute("aria-pressed", String(!showing));
+        btn.setAttribute(
+          "aria-label",
+          showing ? "Show password" : "Hide password",
+        );
+        if (eyeOff && eyeOn) {
+          eyeOff.classList.toggle("d-none", !showing);
+          eyeOn.classList.toggle("d-none", showing);
+        }
+      });
+    }
+
+    wireToggle(
+      document.getElementById("toggleSignupPasswordBtn"),
+      document.getElementById("{{ form.password.id_for_label }}"),
+      document.getElementById("signupEyeOffIcon"),
+      document.getElementById("signupEyeOnIcon"),
+    );
+
+    document.querySelectorAll(".js-toggle-password").forEach((btn) => {
+      const targetId = btn.getAttribute("data-target");
+      wireToggle(
+        btn,
+        targetId ? document.getElementById(targetId) : null,
+        btn.querySelector(".js-eye-off"),
+        btn.querySelector(".js-eye-on"),
+      );
+    });
+  })();
+</script>
 {% endblock %}

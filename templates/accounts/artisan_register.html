@@ -1,26 +1,780 @@
-{% extends 'base.html' %} {% block title %}Artisan Registration |
-KalaSetu{%endblock %} {% block content %}
+{% extends 'base.html' %}
 
-<div class="container py-5">
-  <div class="row justify-content-center">
-    <div class="col-md-7">
-      <div class="card shadow-sm p-4">
-        <h2 class="mb-2">Join KalaSetu as an Artisan</h2>
+{% block title %}Artisan Application | Craftopia{% endblock %}
 
-        <p class="text-muted">
-          Showcase your craftsmanship and reach new customers.
-        </p>
+{% block content %}
 
-        <form method="POST" enctype="multipart/form-data">
-          {% csrf_token %} {{ form.as_p }}
+<section class="wizard-section">
+  <div class="container">
+    <div class="wizard-shell">
+      <!-- Progress Stepper -->
+      <div class="wizard-stepper" aria-label="Application progress">
+        <div class="wizard-step-item" data-step-indicator="1">
+          <div class="wizard-step-circle">
+            <span class="wizard-step-dot"></span>
+            <svg class="wizard-step-check" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="m5 12 5 5L20 7" />
+            </svg>
+          </div>
+        </div>
+        <div class="wizard-step-line" data-step-line="1"></div>
 
-          <button type="submit" class="btn btn-dark w-100 mt-3">
-            Submit Artisan Application
-          </button>
-        </form>
+        <div class="wizard-step-item" data-step-indicator="2">
+          <div class="wizard-step-circle">
+            <span class="wizard-step-dot"></span>
+            <svg class="wizard-step-check" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="m5 12 5 5L20 7" />
+            </svg>
+          </div>
+        </div>
+        <div class="wizard-step-line" data-step-line="2"></div>
+
+        <div class="wizard-step-item" data-step-indicator="3">
+          <div class="wizard-step-circle">
+            <span class="wizard-step-dot"></span>
+            <svg class="wizard-step-check" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="m5 12 5 5L20 7" />
+            </svg>
+          </div>
+        </div>
+        <div class="wizard-step-line" data-step-line="3"></div>
+
+        <div class="wizard-step-item" data-step-indicator="4">
+          <div class="wizard-step-circle">
+            <span class="wizard-step-dot"></span>
+            <svg class="wizard-step-check" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="m5 12 5 5L20 7" />
+            </svg>
+          </div>
+        </div>
       </div>
+
+      {% if form.non_field_errors %}
+      <div class="alert alert-danger py-2 px-3 small mb-4" role="alert">
+        {% for error in form.non_field_errors %}
+        <div>{{ error }}</div>
+        {% endfor %}
+      </div>
+      {% endif %}
+
+      <form
+        method="POST"
+        action="{% url 'artisan_register' %}"
+        enctype="multipart/form-data"
+        id="artisanWizardForm"
+        novalidate
+      >
+        {% csrf_token %}
+
+        <!-- STEP 1: Personal Information -->
+        <div class="wizard-step-panel" data-step="1">
+          <h1 class="wizard-title">Personal Information</h1>
+
+          <div class="auth-field">
+            <label for="{{ form.full_name.id_for_label }}" class="auth-label">
+              Full Name<span class="auth-required">*</span>
+            </label>
+            <input
+              type="text"
+              name="{{ form.full_name.html_name }}"
+              id="{{ form.full_name.id_for_label }}"
+              value="{{ form.full_name.value|default:'' }}"
+              placeholder="John Doe"
+              class="auth-input wizard-input {% if form.full_name.errors %}is-invalid{% endif %}"
+              required
+            />
+            {% for error in form.full_name.errors %}
+            <div class="auth-error">{{ error }}</div>
+            {% endfor %}
+          </div>
+
+          <div class="auth-field">
+            <label for="{{ form.email.id_for_label }}" class="auth-label">
+              Email<span class="auth-required">*</span>
+            </label>
+            <input
+              type="email"
+              name="{{ form.email.html_name }}"
+              id="{{ form.email.id_for_label }}"
+              value="{{ form.email.value|default:'' }}"
+              placeholder="johndoe@example.com"
+              class="auth-input wizard-input {% if form.email.errors %}is-invalid{% endif %}"
+              required
+            />
+            {% for error in form.email.errors %}
+            <div class="auth-error">{{ error }}</div>
+            {% endfor %}
+          </div>
+
+          <div class="auth-field">
+            <label for="{{ form.password.id_for_label }}" class="auth-label">
+              Password<span class="auth-required">*</span>
+            </label>
+            <div class="auth-password-wrap">
+              <input
+                type="password"
+                name="{{ form.password.html_name }}"
+                id="{{ form.password.id_for_label }}"
+                placeholder="••••••••••"
+                autocomplete="new-password"
+                class="auth-input wizard-input auth-input--password {% if form.password.errors %}is-invalid{% endif %}"
+                required
+              />
+              <button
+                type="button"
+                class="auth-password-toggle js-wiz-pw-toggle"
+                data-target="{{ form.password.id_for_label }}"
+                aria-label="Show password"
+              >
+                <svg class="js-eye-off" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M10.7 5.1A10.6 10.6 0 0 1 12 5c6.5 0 10 7 10 7a17.6 17.6 0 0 1-2.2 3.2" />
+                  <path d="M6.6 6.6A17.7 17.7 0 0 0 2 12s3.5 7 10 7a10.2 10.2 0 0 0 5.4-1.6" />
+                  <path d="M9.9 9.9a3 3 0 0 0 4.2 4.2" />
+                  <path d="m2 2 20 20" />
+                </svg>
+                <svg class="js-eye-on d-none" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z" />
+                  <circle cx="12" cy="12" r="3" />
+                </svg>
+              </button>
+            </div>
+            {% for error in form.password.errors %}
+            <div class="auth-error">{{ error }}</div>
+            {% endfor %}
+          </div>
+
+          <div class="auth-field">
+            <label for="{{ form.confirm_password.id_for_label }}" class="auth-label">
+              Confirm Password<span class="auth-required">*</span>
+            </label>
+            <div class="auth-password-wrap">
+              <input
+                type="password"
+                name="{{ form.confirm_password.html_name }}"
+                id="{{ form.confirm_password.id_for_label }}"
+                placeholder="••••••••••"
+                autocomplete="new-password"
+                class="auth-input wizard-input auth-input--password {% if form.confirm_password.errors %}is-invalid{% endif %}"
+                required
+              />
+              <button
+                type="button"
+                class="auth-password-toggle js-wiz-pw-toggle"
+                data-target="{{ form.confirm_password.id_for_label }}"
+                aria-label="Show confirm password"
+              >
+                <svg class="js-eye-off" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M10.7 5.1A10.6 10.6 0 0 1 12 5c6.5 0 10 7 10 7a17.6 17.6 0 0 1-2.2 3.2" />
+                  <path d="M6.6 6.6A17.7 17.7 0 0 0 2 12s3.5 7 10 7a10.2 10.2 0 0 0 5.4-1.6" />
+                  <path d="M9.9 9.9a3 3 0 0 0 4.2 4.2" />
+                  <path d="m2 2 20 20" />
+                </svg>
+                <svg class="js-eye-on d-none" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z" />
+                  <circle cx="12" cy="12" r="3" />
+                </svg>
+              </button>
+            </div>
+            {% for error in form.confirm_password.errors %}
+            <div class="auth-error">{{ error }}</div>
+            {% endfor %}
+          </div>
+
+          <div class="wizard-error-banner d-none" data-step-error="1"></div>
+
+          <div class="wizard-actions">
+            <button type="button" class="btn-wizard-next js-wizard-next">
+              Next
+            </button>
+          </div>
+        </div>
+
+        <!-- STEP 2: Shop Information -->
+        <div class="wizard-step-panel d-none" data-step="2">
+          <h1 class="wizard-title">Shop Information</h1>
+
+          <div class="auth-field">
+            <label for="{{ form.shop_name.id_for_label }}" class="auth-label d-inline-flex align-items-center gap-2">
+              <span>Shop Name<span class="auth-required">*</span></span>
+              <span
+                class="wizard-info-icon"
+                title="Don't have a shop name? Enter your own name and we'll display it as Your Name's Studio."
+                aria-label="Shop name info"
+              >i</span>
+            </label>
+            <input
+              type="text"
+              name="{{ form.shop_name.html_name }}"
+              id="{{ form.shop_name.id_for_label }}"
+              value="{{ form.shop_name.value|default:'' }}"
+              placeholder="Enter your shop name (or your own name)"
+              class="auth-input wizard-input {% if form.shop_name.errors %}is-invalid{% endif %}"
+              required
+            />
+            <div class="wizard-help-text">
+              Don't have a shop? Enter your own name &mdash; it will be shown as
+              <em>&ldquo;Your Name's Studio&rdquo;</em> on your dashboard and profile.
+            </div>
+            {% for error in form.shop_name.errors %}
+            <div class="auth-error">{{ error }}</div>
+            {% endfor %}
+          </div>
+
+          <div class="auth-field">
+            <label for="{{ form.shop_description.id_for_label }}" class="auth-label">
+              Shop description<span class="auth-required">*</span>
+            </label>
+            <textarea
+              name="{{ form.shop_description.html_name }}"
+              id="{{ form.shop_description.id_for_label }}"
+              rows="4"
+              maxlength="2000"
+              placeholder="Briefly describe your shop and the type of products you sell."
+              class="auth-input wizard-textarea {% if form.shop_description.errors %}is-invalid{% endif %}"
+              required
+            >{{ form.shop_description.value|default:'' }}</textarea>
+            <div class="wizard-char-count" id="shopDescCount">0/2000</div>
+            {% for error in form.shop_description.errors %}
+            <div class="auth-error">{{ error }}</div>
+            {% endfor %}
+          </div>
+
+          <div class="auth-field">
+            <label for="{{ form.shop_category.id_for_label }}" class="auth-label">
+              Shop Category<span class="auth-required">*</span>
+            </label>
+            <select
+              name="{{ form.shop_category.html_name }}"
+              id="{{ form.shop_category.id_for_label }}"
+              class="auth-input wizard-select {% if form.shop_category.errors %}is-invalid{% endif %}"
+              required
+            >
+              {% for value, label in form.shop_category.field.choices %}
+              <option
+                value="{{ value }}"
+                {% if form.shop_category.value == value %}selected{% endif %}
+              >
+                {{ label }}
+              </option>
+              {% endfor %}
+            </select>
+            {% for error in form.shop_category.errors %}
+            <div class="auth-error">{{ error }}</div>
+            {% endfor %}
+          </div>
+
+          <div class="auth-field">
+            <label for="{{ form.profile_image.id_for_label }}" class="auth-label">
+              Profile picture<span class="auth-required">*</span>
+            </label>
+            <label
+              for="{{ form.profile_image.id_for_label }}"
+              class="wizard-dropzone {% if form.profile_image.errors %}is-invalid{% endif %}"
+              id="profileDropzone"
+            >
+              <input
+                type="file"
+                name="{{ form.profile_image.html_name }}"
+                id="{{ form.profile_image.id_for_label }}"
+                accept="image/png,image/jpeg,image/gif,image/webp"
+                class="wizard-file-input"
+              />
+              <div id="dropzoneDefault" class="wizard-dropzone-inner">
+                <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#1f232f" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <circle cx="12" cy="12" r="9.5" />
+                  <circle cx="9.2" cy="9.5" r="1.4" />
+                  <path d="m20 16.5-4.5-4.5-5.5 5.5-2.5-2.5-3.2 3.2" />
+                </svg>
+                <div class="wizard-dropzone-title">
+                  <strong>Upload a file</strong> or drag and drop
+                </div>
+                <div class="wizard-dropzone-hint">PNG, JPG, GIF up to 10MB</div>
+              </div>
+              <div id="dropzonePreview" class="wizard-dropzone-preview d-none">
+                <img id="dropzonePreviewImg" src="" alt="Preview" class="wizard-preview-thumb" />
+                <span id="dropzoneFileName" class="wizard-preview-name"></span>
+                <span class="wizard-preview-change">Click to change</span>
+              </div>
+            </label>
+            {% for error in form.profile_image.errors %}
+            <div class="auth-error">{{ error }}</div>
+            {% endfor %}
+          </div>
+
+          <div class="wizard-error-banner d-none" data-step-error="2"></div>
+
+          <div class="wizard-actions">
+            <button type="button" class="btn-wizard-back js-wizard-back">
+              <span aria-hidden="true">&larr;</span>
+              <span>Back</span>
+            </button>
+            <button type="button" class="btn-wizard-next js-wizard-next">
+              Next
+            </button>
+          </div>
+        </div>
+
+        <!-- STEP 3: Contact Information -->
+        <div class="wizard-step-panel d-none" data-step="3">
+          <h1 class="wizard-title">Contact Information</h1>
+
+          <div class="auth-field">
+            <label for="{{ form.phone.id_for_label }}" class="auth-label">
+              Phone<span class="auth-required">*</span>
+            </label>
+            <input
+              type="tel"
+              name="{{ form.phone.html_name }}"
+              id="{{ form.phone.id_for_label }}"
+              value="{{ form.phone.value|default:'' }}"
+              placeholder="+91 98765 43210"
+              class="auth-input wizard-input {% if form.phone.errors %}is-invalid{% endif %}"
+              required
+            />
+            {% for error in form.phone.errors %}
+            <div class="auth-error">{{ error }}</div>
+            {% endfor %}
+          </div>
+
+          <div class="auth-field">
+            <label for="{{ form.street.id_for_label }}" class="auth-label">
+              Street<span class="auth-required">*</span>
+            </label>
+            <input
+              type="text"
+              name="{{ form.street.html_name }}"
+              id="{{ form.street.id_for_label }}"
+              value="{{ form.street.value|default:'' }}"
+              placeholder="Enter your street address"
+              class="auth-input wizard-input {% if form.street.errors %}is-invalid{% endif %}"
+              required
+            />
+            {% for error in form.street.errors %}
+            <div class="auth-error">{{ error }}</div>
+            {% endfor %}
+          </div>
+
+          <div class="row g-3 auth-field">
+            <div class="col-12 col-sm-6">
+              <label for="{{ form.city.id_for_label }}" class="auth-label">
+                City<span class="auth-required">*</span>
+              </label>
+              <input
+                type="text"
+                name="{{ form.city.html_name }}"
+                id="{{ form.city.id_for_label }}"
+                value="{{ form.city.value|default:'' }}"
+                placeholder="Enter your city name"
+                class="auth-input wizard-input {% if form.city.errors %}is-invalid{% endif %}"
+                required
+              />
+              {% for error in form.city.errors %}
+              <div class="auth-error">{{ error }}</div>
+              {% endfor %}
+            </div>
+
+            <div class="col-12 col-sm-6">
+              <label for="{{ form.state.id_for_label }}" class="auth-label">
+                State/province<span class="auth-required">*</span>
+              </label>
+              <select
+                name="{{ form.state.html_name }}"
+                id="{{ form.state.id_for_label }}"
+                class="auth-input wizard-select {% if form.state.errors %}is-invalid{% endif %}"
+                required
+              >
+                {% for value, label in form.state.field.choices %}
+                <option
+                  value="{{ value }}"
+                  {% if form.state.value == value %}selected{% endif %}
+                >
+                  {{ label }}
+                </option>
+                {% endfor %}
+              </select>
+              {% for error in form.state.errors %}
+              <div class="auth-error">{{ error }}</div>
+              {% endfor %}
+            </div>
+          </div>
+
+          <div class="row g-3 auth-field">
+            <div class="col-12 col-sm-6">
+              <label for="{{ form.country.id_for_label }}" class="auth-label">
+                Country<span class="auth-required">*</span>
+              </label>
+              <input
+                type="text"
+                name="{{ form.country.html_name }}"
+                id="{{ form.country.id_for_label }}"
+                value="{{ form.country.value|default:'India' }}"
+                placeholder="India"
+                class="auth-input wizard-input {% if form.country.errors %}is-invalid{% endif %}"
+                required
+              />
+              {% for error in form.country.errors %}
+              <div class="auth-error">{{ error }}</div>
+              {% endfor %}
+            </div>
+
+            <div class="col-12 col-sm-6">
+              <label for="{{ form.postal_code.id_for_label }}" class="auth-label">
+                ZIP / Postal code<span class="auth-required">*</span>
+              </label>
+              <input
+                type="text"
+                name="{{ form.postal_code.html_name }}"
+                id="{{ form.postal_code.id_for_label }}"
+                value="{{ form.postal_code.value|default:'' }}"
+                placeholder="190001"
+                class="auth-input wizard-input {% if form.postal_code.errors %}is-invalid{% endif %}"
+                required
+              />
+              {% for error in form.postal_code.errors %}
+              <div class="auth-error">{{ error }}</div>
+              {% endfor %}
+            </div>
+          </div>
+
+          <div class="wizard-error-banner d-none" data-step-error="3"></div>
+
+          <div class="wizard-actions">
+            <button type="button" class="btn-wizard-back js-wizard-back">
+              <span aria-hidden="true">&larr;</span>
+              <span>Back</span>
+            </button>
+            <button type="button" class="btn-wizard-next js-wizard-next">
+              Next
+            </button>
+          </div>
+        </div>
+
+        <!-- STEP 4: Review Application -->
+        <div class="wizard-step-panel d-none" data-step="4">
+          <h1 class="wizard-title">Review Application</h1>
+
+          <div class="auth-field">
+            <span class="auth-label">Full Name<span class="auth-required">*</span></span>
+            <div class="wizard-review-box" id="rev_full_name"></div>
+          </div>
+
+          <div class="auth-field">
+            <span class="auth-label">Email<span class="auth-required">*</span></span>
+            <div class="wizard-review-box" id="rev_email"></div>
+          </div>
+
+          <div class="auth-field">
+            <span class="auth-label">Shop Name<span class="auth-required">*</span></span>
+            <div class="wizard-review-box" id="rev_shop_name"></div>
+          </div>
+
+          <div class="auth-field">
+            <span class="auth-label">Phone<span class="auth-required">*</span></span>
+            <div class="wizard-review-box" id="rev_phone"></div>
+          </div>
+
+          <div class="auth-field">
+            <span class="auth-label">Street<span class="auth-required">*</span></span>
+            <div class="wizard-review-box" id="rev_street"></div>
+          </div>
+
+          <div class="row g-3 auth-field">
+            <div class="col-12 col-sm-6">
+              <span class="auth-label">City<span class="auth-required">*</span></span>
+              <div class="wizard-review-box" id="rev_city"></div>
+            </div>
+            <div class="col-12 col-sm-6">
+              <span class="auth-label">State / province<span class="auth-required">*</span></span>
+              <div class="wizard-review-box" id="rev_state"></div>
+            </div>
+          </div>
+
+          <div class="row g-3 auth-field">
+            <div class="col-12 col-sm-6">
+              <span class="auth-label">Country<span class="auth-required">*</span></span>
+              <div class="wizard-review-box" id="rev_country"></div>
+            </div>
+            <div class="col-12 col-sm-6">
+              <span class="auth-label">ZIP / Postal code<span class="auth-required">*</span></span>
+              <div class="wizard-review-box" id="rev_postal_code"></div>
+            </div>
+          </div>
+
+          <div class="auth-meta-row auth-meta-row--terms mt-2">
+            <label class="auth-remember">
+              <input
+                type="checkbox"
+                name="{{ form.agree_terms.html_name }}"
+                id="{{ form.agree_terms.id_for_label }}"
+                class="auth-checkbox"
+                {% if form.agree_terms.value %}checked{% endif %}
+                required
+              />
+              <span>
+                I agree to the
+                <a href="{% url 'info_terms' %}" class="wizard-terms-link">Terms and Conditions</a>
+                and
+                <a href="{% url 'info_privacy' %}" class="wizard-terms-link">Privacy Policy</a>.
+              </span>
+            </label>
+          </div>
+          {% for error in form.agree_terms.errors %}
+          <div class="auth-error auth-error--terms">{{ error }}</div>
+          {% endfor %}
+
+          <div class="wizard-error-banner d-none" data-step-error="4"></div>
+
+          <div class="wizard-actions">
+            <button type="button" class="btn-wizard-back js-wizard-edit">
+              <span>Edit</span>
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M12 20h9" />
+                <path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z" />
+              </svg>
+            </button>
+            <button type="submit" class="btn-wizard-next">
+              Submit
+            </button>
+          </div>
+        </div>
+      </form>
     </div>
   </div>
-</div>
+</section>
 
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+  (function () {
+    const form = document.getElementById("artisanWizardForm");
+    if (!form) return;
+
+    const panels = Array.from(document.querySelectorAll(".wizard-step-panel"));
+    const indicators = Array.from(document.querySelectorAll("[data-step-indicator]"));
+    const lines = Array.from(document.querySelectorAll("[data-step-line]"));
+    let currentStep = {{ initial_step|default:1 }};
+
+    function showStep(step) {
+      currentStep = step;
+      panels.forEach((p) => {
+        p.classList.toggle("d-none", Number(p.dataset.step) !== step);
+      });
+
+      indicators.forEach((ind) => {
+        const num = Number(ind.dataset.stepIndicator);
+        ind.classList.toggle("is-active", num === step);
+        ind.classList.toggle("is-completed", num < step);
+      });
+
+      lines.forEach((line) => {
+        const num = Number(line.dataset.stepLine);
+        line.classList.toggle("is-completed", num < step);
+      });
+
+      if (step === 4) {
+        populateReview();
+      }
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function setStepError(step, msg) {
+      const el = document.querySelector(`[data-step-error="${step}"]`);
+      if (!el) return;
+      if (msg) {
+        el.textContent = msg;
+        el.classList.remove("d-none");
+      } else {
+        el.textContent = "";
+        el.classList.add("d-none");
+      }
+    }
+
+    function val(id) {
+      const el = document.getElementById(id);
+      return el ? el.value.trim() : "";
+    }
+
+    function validateStep(step) {
+      setStepError(step, "");
+      if (step === 1) {
+        const name = val("{{ form.full_name.id_for_label }}");
+        const email = val("{{ form.email.id_for_label }}");
+        const pw = document.getElementById("{{ form.password.id_for_label }}").value;
+        const cpw = document.getElementById("{{ form.confirm_password.id_for_label }}").value;
+        if (!name || !email || !pw || !cpw) {
+          setStepError(1, "Please complete all required fields.");
+          return false;
+        }
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+          setStepError(1, "Please enter a valid email address.");
+          return false;
+        }
+        if (pw !== cpw) {
+          setStepError(1, "Passwords do not match.");
+          return false;
+        }
+      } else if (step === 2) {
+        const shop = val("{{ form.shop_name.id_for_label }}");
+        const desc = val("{{ form.shop_description.id_for_label }}");
+        const cat = val("{{ form.shop_category.id_for_label }}");
+        const fileInput = document.getElementById("{{ form.profile_image.id_for_label }}");
+        if (!shop || !desc || !cat) {
+          setStepError(2, "Please fill in your shop name, description, and category.");
+          return false;
+        }
+        if (!fileInput || !fileInput.files || fileInput.files.length === 0) {
+          setStepError(2, "Please upload a profile picture.");
+          return false;
+        }
+        if (fileInput.files[0].size > 10 * 1024 * 1024) {
+          setStepError(2, "Profile picture must be 10MB or smaller.");
+          return false;
+        }
+      } else if (step === 3) {
+        const required = [
+          "{{ form.phone.id_for_label }}",
+          "{{ form.street.id_for_label }}",
+          "{{ form.city.id_for_label }}",
+          "{{ form.state.id_for_label }}",
+          "{{ form.country.id_for_label }}",
+          "{{ form.postal_code.id_for_label }}",
+        ];
+        if (required.some((id) => !val(id))) {
+          setStepError(3, "Please complete all required contact fields.");
+          return false;
+        }
+      }
+      return true;
+    }
+
+    function populateReview() {
+      const fullName = val("{{ form.full_name.id_for_label }}");
+      const rawShop = val("{{ form.shop_name.id_for_label }}");
+      const displayShop =
+        !rawShop || rawShop.toLowerCase() === fullName.toLowerCase()
+          ? `${fullName}'s Studio`
+          : rawShop;
+      const mapping = {
+        rev_full_name: fullName,
+        rev_email: val("{{ form.email.id_for_label }}"),
+        rev_shop_name: displayShop,
+        rev_phone: val("{{ form.phone.id_for_label }}"),
+        rev_street: val("{{ form.street.id_for_label }}"),
+        rev_city: val("{{ form.city.id_for_label }}"),
+        rev_state: val("{{ form.state.id_for_label }}"),
+        rev_country: val("{{ form.country.id_for_label }}"),
+        rev_postal_code: val("{{ form.postal_code.id_for_label }}"),
+      };
+      Object.entries(mapping).forEach(([id, text]) => {
+        const el = document.getElementById(id);
+        if (el) el.textContent = text || "—";
+      });
+    }
+
+    document.querySelectorAll(".js-wizard-next").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        if (validateStep(currentStep)) {
+          showStep(Math.min(4, currentStep + 1));
+        }
+      });
+    });
+
+    document.querySelectorAll(".js-wizard-back").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        showStep(Math.max(1, currentStep - 1));
+      });
+    });
+
+    document.querySelectorAll(".js-wizard-edit").forEach((btn) => {
+      btn.addEventListener("click", () => showStep(1));
+    });
+
+    form.addEventListener("submit", (e) => {
+      const terms = document.getElementById("{{ form.agree_terms.id_for_label }}");
+      if (!terms || !terms.checked) {
+        e.preventDefault();
+        setStepError(4, "Please agree to the Terms and Conditions and Privacy Policy.");
+      }
+    });
+
+    // Password toggles
+    document.querySelectorAll(".js-wiz-pw-toggle").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const input = document.getElementById(btn.dataset.target);
+        if (!input) return;
+        const showing = input.type === "text";
+        input.type = showing ? "password" : "text";
+        const eyeOff = btn.querySelector(".js-eye-off");
+        const eyeOn = btn.querySelector(".js-eye-on");
+        if (eyeOff && eyeOn) {
+          eyeOff.classList.toggle("d-none", !showing);
+          eyeOn.classList.toggle("d-none", showing);
+        }
+      });
+    });
+
+    // Description char counter
+    const descEl = document.getElementById("{{ form.shop_description.id_for_label }}");
+    const countEl = document.getElementById("shopDescCount");
+    function updateCount() {
+      if (descEl && countEl) {
+        countEl.textContent = `${descEl.value.length}/2000`;
+      }
+    }
+    if (descEl) {
+      descEl.addEventListener("input", updateCount);
+      updateCount();
+    }
+
+    // Drag-and-drop file upload with preview
+    const dropzone = document.getElementById("profileDropzone");
+    const fileInput = document.getElementById("{{ form.profile_image.id_for_label }}");
+    const dzDefault = document.getElementById("dropzoneDefault");
+    const dzPreview = document.getElementById("dropzonePreview");
+    const dzImg = document.getElementById("dropzonePreviewImg");
+    const dzName = document.getElementById("dropzoneFileName");
+
+    function showPreview(file) {
+      if (!file) return;
+      dzName.textContent = file.name;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        dzImg.src = ev.target.result;
+        dzDefault.classList.add("d-none");
+        dzPreview.classList.remove("d-none");
+      };
+      reader.readAsDataURL(file);
+    }
+
+    if (fileInput) {
+      fileInput.addEventListener("change", () => {
+        if (fileInput.files && fileInput.files[0]) showPreview(fileInput.files[0]);
+      });
+    }
+
+    if (dropzone && fileInput) {
+      ["dragenter", "dragover"].forEach((evt) => {
+        dropzone.addEventListener(evt, (e) => {
+          e.preventDefault();
+          dropzone.classList.add("is-dragover");
+        });
+      });
+      ["dragleave", "drop"].forEach((evt) => {
+        dropzone.addEventListener(evt, (e) => {
+          e.preventDefault();
+          dropzone.classList.remove("is-dragover");
+        });
+      });
+      dropzone.addEventListener("drop", (e) => {
+        if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0]) {
+          fileInput.files = e.dataTransfer.files;
+          showPreview(e.dataTransfer.files[0]);
+        }
+      });
+    }
+
+    showStep(currentStep);
+  })();
+</script>
 {% endblock %}

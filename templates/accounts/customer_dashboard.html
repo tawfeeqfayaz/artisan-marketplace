@@ -1,41 +1,258 @@
-{% extends 'base.html' %} {% block title %}Customer Dashboard |
-KalaSetu{%endblock %} {% block content %}
+{% extends 'base.html' %}
 
-<div class="container py-5">
-  <div class="mb-4">
-    <h2>Welcome, {{ user.first_name|default:user.username }}!</h2>
+{% block title %}My Account | Craftopia{% endblock %}
 
-    <p class="text-muted">
-      Welcome to your KalaSetu customer dashboard. Manage your account and
-      explore traditional handicrafts.
-    </p>
+{% block content %}
+
+<section class="collector-page">
+  <div class="container">
+    <div class="row g-4 g-xl-5 align-items-start">
+      <div class="col-12 col-lg-3">
+        {% include 'partials/collector_sidebar.html' %}
+      </div>
+
+      <div class="col-12 col-lg-9">
+        <!-- Header -->
+        <div class="collector-main-head">
+          <div>
+            <span class="collector-eyebrow">COLLECTOR ACCOUNT</span>
+            <h1 class="collector-main-title">
+              Welcome back, {{ user.first_name|default:user.username }}.
+            </h1>
+            <p class="collector-main-sub">
+              Track your handcrafted deliveries, revisit saved works, and manage
+              your account.
+            </p>
+          </div>
+          <a href="{% url 'cart_detail' %}" class="btn-seller-primary">
+            View Shopping Bag ( {{ nav_cart_count|default:0 }} )
+          </a>
+        </div>
+
+        <hr class="collector-divider" />
+
+        <!-- 4 KPI Cards -->
+        <div class="row g-3 mb-4">
+          <div class="col-6 col-md-3">
+            <div class="collector-kpi-card">
+              <div class="collector-kpi-label">ACTIVE SHIPMENTS</div>
+              <div class="collector-kpi-value">{{ collector_active_shipments }}</div>
+              <a href="{% url 'order_history' %}" class="collector-kpi-link">In transit &rarr;</a>
+            </div>
+          </div>
+          <div class="col-6 col-md-3">
+            <div class="collector-kpi-card">
+              <div class="collector-kpi-label">PIECES COLLECTED</div>
+              <div class="collector-kpi-value">{{ collector_pieces_collected }}</div>
+              <div class="collector-kpi-foot">Across {{ distinct_studios }} studio{{ distinct_studios|pluralize }}</div>
+            </div>
+          </div>
+          <div class="col-6 col-md-3">
+            <div class="collector-kpi-card">
+              <div class="collector-kpi-label">SAVED PIECES</div>
+              <div class="collector-kpi-value">{{ collector_saved_count }}</div>
+              <a href="{% url 'wishlist_detail' %}" class="collector-kpi-link">Open wishlist &rarr;</a>
+            </div>
+          </div>
+          <div class="col-6 col-md-3">
+            <div class="collector-kpi-card">
+              <div class="collector-kpi-label">TOTAL ORDERS</div>
+              <div class="collector-kpi-value">{{ collector_total_orders }}</div>
+              <a href="{% url 'order_history' %}" class="collector-kpi-link">View history &rarr;</a>
+            </div>
+          </div>
+        </div>
+
+        <!-- Active Shipment Tracking Card -->
+        {% if active_item %}
+        <div class="collector-track-card mb-4">
+          <div class="d-flex align-items-center justify-content-between gap-3 flex-wrap">
+            <div class="d-flex align-items-center gap-3">
+              <div class="collector-item-thumb">
+                {% if active_item.product.image %}
+                <img src="{{ active_item.product.image.url }}" alt="{{ active_item.product_name }}" />
+                {% else %}
+                <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#8c8178" stroke-width="1.4" aria-hidden="true">
+                  <rect x="3" y="4" width="18" height="16" rx="2.5" />
+                  <circle cx="9" cy="9.5" r="1.5" />
+                  <path d="m21 16.5-5-5-6 6-3-3-4 4" />
+                </svg>
+                {% endif %}
+              </div>
+              <div>
+                <div class="d-flex align-items-center gap-2 mb-1">
+                  {% if active_item.item_status == 'SHIPPED' %}
+                  <span class="seller-status-pill is-packing">IN TRANSIT</span>
+                  {% elif active_item.item_status == 'PROCESSING' %}
+                  <span class="seller-status-pill is-packing">PACKING</span>
+                  {% else %}
+                  <span class="seller-status-pill is-pending">ORDER PLACED</span>
+                  {% endif %}
+                  <span class="collector-order-num">#CS-{{ active_item.order.id }}</span>
+                </div>
+                <h2 class="collector-track-title">{{ active_item.product_name }}</h2>
+                <div class="collector-track-meta">
+                  From <strong>{{ active_item.product.artisan.display_shop_name }}</strong>
+                  ({{ active_item.product.artisan.location }}) &middot; Ordered {{ active_item.order.created_at|date:"M d, Y" }}
+                </div>
+              </div>
+            </div>
+
+            <div class="d-flex align-items-center gap-2">
+              <button
+                type="button"
+                class="btn-seller-row-action js-copy-order-id"
+                data-order-id="#CS-{{ active_item.order.id }}"
+              >
+                Copy ID
+              </button>
+              <a href="{% url 'order_history' %}" class="btn-seller-primary py-2 px-3" style="font-size: 13.5px;">
+                Track Package
+              </a>
+            </div>
+          </div>
+
+          <!-- 4-Step Progress Bar -->
+          <div class="collector-progress-grid">
+            <div class="collector-prog-step {% if active_item.progress_step >= 1 %}is-done{% endif %}">
+              <div class="collector-prog-bar"></div>
+              <span>Order Placed</span>
+            </div>
+            <div class="collector-prog-step {% if active_item.progress_step >= 2 %}is-done{% endif %}">
+              <div class="collector-prog-bar"></div>
+              <span>Packed by Studio</span>
+            </div>
+            <div class="collector-prog-step {% if active_item.progress_step >= 3 %}is-done{% endif %}">
+              <div class="collector-prog-bar"></div>
+              <span>In Transit</span>
+            </div>
+            <div class="collector-prog-step {% if active_item.progress_step >= 4 %}is-done{% endif %}">
+              <div class="collector-prog-bar"></div>
+              <span>Delivered</span>
+            </div>
+          </div>
+        </div>
+        {% endif %}
+
+        <!-- Bottom 2-Column Row -->
+        <div class="row g-4">
+          <!-- Recently Saved Pieces -->
+          <div class="col-12 col-xl-7">
+            <div class="collector-panel h-100">
+              <div class="d-flex align-items-center justify-content-between mb-3">
+                <div>
+                  <span class="collector-eyebrow">YOUR WISHLIST</span>
+                  <h2 class="collector-panel-title">Recently Saved Pieces</h2>
+                </div>
+                <a href="{% url 'wishlist_detail' %}" class="collector-kpi-link">See all &rarr;</a>
+              </div>
+
+              {% if recent_saved %}
+              <div class="row g-3">
+                {% for item in recent_saved %}
+                <div class="col-12 col-sm-6">
+                  <div class="collector-saved-card">
+                    <div class="d-flex align-items-center gap-3 mb-3">
+                      <div class="collector-saved-thumb">
+                        {% if item.product.image %}
+                        <img src="{{ item.product.image.url }}" alt="{{ item.product.name }}" />
+                        {% else %}
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#8c8178" stroke-width="1.4" aria-hidden="true">
+                          <rect x="3" y="4" width="18" height="16" rx="2.5" />
+                          <circle cx="9" cy="9.5" r="1.5" />
+                          <path d="m21 16.5-5-5-6 6-3-3-4 4" />
+                        </svg>
+                        {% endif %}
+                      </div>
+                      <div class="min-w-0">
+                        <div class="collector-saved-name">{{ item.product.name }}</div>
+                        <div class="collector-saved-sub">{{ item.product.artisan.display_shop_name }}</div>
+                        <div class="collector-saved-price">₹{{ item.product.price|floatformat:0 }}</div>
+                      </div>
+                    </div>
+                    <form method="POST" action="{% url 'move_to_cart' item.id %}">
+                      {% csrf_token %}
+                      <button
+                        type="submit"
+                        class="btn-seller-row-action w-100"
+                        {% if item.product.stock_quantity < 1 %}disabled{% endif %}
+                      >
+                        {% if item.product.stock_quantity < 1 %}Out of Stock{% else %}Add to Bag{% endif %}
+                      </button>
+                    </form>
+                  </div>
+                </div>
+                {% endfor %}
+              </div>
+              {% else %}
+              <div class="seller-empty-inline">
+                No saved pieces yet.
+                <a href="{% url 'product_list' %}" class="collector-kpi-link">Explore the collection &rarr;</a>
+              </div>
+              {% endif %}
+            </div>
+          </div>
+
+          <!-- Studio Replies / Messages -->
+          <div class="col-12 col-xl-5">
+            <div class="collector-panel h-100">
+              <div class="d-flex align-items-center justify-content-between mb-3">
+                <div>
+                  <span class="collector-eyebrow">DIRECT MESSAGES</span>
+                  <h2 class="collector-panel-title">Studio Notes</h2>
+                </div>
+                <a href="{% url 'home' %}#artisans" class="collector-kpi-link">Studios &rarr;</a>
+              </div>
+
+              {% if recent_messages %}
+              <div class="d-flex flex-column gap-3">
+                {% for msg in recent_messages %}
+                <div class="collector-note-card">
+                  <div class="d-flex align-items-baseline justify-content-between gap-2 mb-1">
+                    <strong class="collector-note-studio">{{ msg.artisan.display_shop_name }}</strong>
+                    <span class="seller-note-time">{{ msg.created_at|timesince }} ago</span>
+                  </div>
+                  <p class="seller-note-body">
+                    {% if msg.reply_text %}
+                    &ldquo;{{ msg.reply_text|truncatechars:100 }}&rdquo;
+                    {% else %}
+                    Awaiting reply: &ldquo;{{ msg.body|truncatechars:72 }}&rdquo;
+                    {% endif %}
+                  </p>
+                  <a href="{% url 'artisan_public_profile' msg.artisan.id %}" class="collector-kpi-link">
+                    Visit studio &rarr;
+                  </a>
+                </div>
+                {% endfor %}
+              </div>
+              {% else %}
+              <div class="seller-empty-inline">
+                Questions sent to artisan studios and their replies will appear here.
+              </div>
+              {% endif %}
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
   </div>
+</section>
 
-  <div class="card shadow-sm p-4 mt-4">
-    <h4>Order Management</h4>
+{% endblock %}
 
-    <p class="text-muted">
-      View customer orders and manage your product deliveries.
-    </p>
-
-    <a href="{% url 'artisan_orders' %}" class="btn btn-dark">
-      Manage Orders
-    </a>
-  </div>
-
-  <div class="card shadow-sm p-4">
-    <h4 class="mb-3">Your Account Information</h4>
-
-    <p><strong>Username:</strong> {{ user.username }}</p>
-
-    <p><strong>Email:</strong> {{ user.email }}</p>
-
-    <p><strong>Account Type:</strong> Customer</p>
-
-    <a href="{% url 'home' %}" class="btn btn-dark mt-3">
-      Explore Marketplace
-    </a>
-  </div>
-</div>
-
+{% block extra_scripts %}
+<script>
+  document.querySelectorAll(".js-copy-order-id").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const id = btn.dataset.orderId || "";
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(id).then(() => {
+          const orig = btn.textContent;
+          btn.textContent = "Copied!";
+          setTimeout(() => (btn.textContent = orig), 1600);
+        });
+      }
+    });
+  });
+</script>
 {% endblock %}

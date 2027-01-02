@@ -1,66 +1,378 @@
-{% extends 'base.html' %} {% block title %}Checkout | KalaSetu{% endblock %}
-{%block content %}
+{% extends 'base.html' %}
 
-<div class="container py-5">
-  <h2 class="mb-4">Checkout</h2>
+{% block title %}Delivery &amp; Checkout | Craftopia{% endblock %}
 
-  <div class="row g-4">
-    <!-- Delivery Information -->
-    <div class="col-lg-7">
-      <div class="card shadow-sm p-4">
-        <h4 class="mb-4">Delivery Information</h4>
+{% block content %}
 
-        <form method="POST">
-          {% csrf_token %} {% for field in form %}
+<section class="bag-page">
+  <div class="container">
+    <!-- Top Header & Checkout Stepper -->
+    <div class="bag-header">
+      <div>
+        <nav class="bag-breadcrumb" aria-label="Breadcrumb">
+          <a href="{% url 'cart_detail' %}" class="bag-breadcrumb-link">
+            &larr; Back to Shopping Bag
+          </a>
+          <span class="bag-breadcrumb-sep" aria-hidden="true">/</span>
+          <span class="bag-breadcrumb-current">Delivery &amp; Checkout</span>
+        </nav>
 
-          <div class="mb-3">
-            <label class="form-label"> {{ field.label }} </label>
+        <h1 class="bag-title">
+          Delivery &amp; Checkout
+          <span class="bag-title-count">({{ cart.total_items }} piece{{ cart.total_items|pluralize }})</span>
+        </h1>
+        <p class="bag-subtitle mb-0">
+          Confirm your shipping details for pieces dispatched from {{ studio_count }} verified independent studio{{ studio_count|pluralize }}.
+        </p>
+      </div>
 
-            {{ field }} {% for error in field.errors %}
-            <div class="text-danger small">{{ error }}</div>
+      <ol class="bag-stepper" aria-label="Checkout progress">
+        <li class="bag-step is-done">
+          <span class="bag-step-num" aria-hidden="true">&#10003;</span>
+          <a href="{% url 'cart_detail' %}" class="bag-step-label text-decoration-none text-reset">Bag</a>
+        </li>
+        <li class="bag-step-line is-done" aria-hidden="true"></li>
+        <li class="bag-step is-active">
+          <span class="bag-step-num">2</span>
+          <span class="bag-step-label">Delivery</span>
+        </li>
+        <li class="bag-step-line" aria-hidden="true"></li>
+        <li class="bag-step">
+          <span class="bag-step-num">3</span>
+          <span class="bag-step-label">Confirm</span>
+        </li>
+      </ol>
+    </div>
+
+    <hr class="bag-divider" />
+
+    <div class="row g-4 g-xl-5 align-items-start">
+      <!-- Left: Saved Addresses, Delivery Form & Payment -->
+      <div class="col-12 col-lg-8">
+        <form method="POST" id="checkoutForm" class="d-flex flex-column gap-4">
+          {% csrf_token %}
+
+          {% if saved_addresses %}
+          <!-- Saved Addresses Quick Select -->
+          <section class="chk-card" aria-label="Saved shipping addresses">
+            <div class="chk-card-head">
+              <div>
+                <span class="chk-eyebrow">SAVED ADDRESSES</span>
+                <h2 class="chk-card-title mb-0">Choose a Delivery Address</h2>
+              </div>
+              <a href="{% url 'profile_settings' %}#addresses" class="bag-note-link">
+                Manage &rarr;
+              </a>
+            </div>
+
+            <div class="row g-3">
+              {% for addr in saved_addresses %}
+              <div class="col-12 col-md-6">
+                <button
+                  type="button"
+                  class="chk-addr-option js-chk-addr-btn {% if forloop.first %}is-selected{% endif %}"
+                  data-full-name="{{ addr.full_name }}"
+                  data-phone="{{ addr.phone_number|default:request.user.phone_number }}"
+                  data-street="{{ addr.street }}"
+                  data-city="{{ addr.city }}"
+                  data-state="{{ addr.state }}"
+                  data-postal="{{ addr.postal_code }}"
+                >
+                  <div class="d-flex align-items-center justify-content-between gap-2 mb-1">
+                    <span class="chk-addr-label">{{ addr.label }}</span>
+                    {% if addr.is_default %}
+                    <span class="chk-addr-default">DEFAULT</span>
+                    {% endif %}
+                  </div>
+                  <div class="chk-addr-name">{{ addr.full_name }}</div>
+                  <div class="chk-addr-line">
+                    {{ addr.street }}, {{ addr.city }}, {{ addr.state }} {{ addr.postal_code }}
+                  </div>
+                </button>
+              </div>
+              {% endfor %}
+            </div>
+          </section>
+          {% endif %}
+
+          <!-- Delivery Information Card -->
+          <section class="chk-card" aria-label="Delivery information">
+            <div class="chk-card-head">
+              <div>
+                <span class="chk-eyebrow">SHIPPING DETAILS</span>
+                <h2 class="chk-card-title mb-0">Delivery Address</h2>
+              </div>
+              <span class="chk-secure-pill">Direct Studio Delivery</span>
+            </div>
+
+            {% if form.non_field_errors %}
+            <div class="nl-upload-alert mb-3" role="alert">
+              {% for error in form.non_field_errors %}
+              <div>{{ error }}</div>
+              {% endfor %}
+            </div>
+            {% endif %}
+
+            <div class="row g-3">
+              <div class="col-12 col-md-6">
+                <label for="id_full_name" class="nl-label">
+                  Full Name <span class="auth-required">*</span>
+                </label>
+                <input
+                  type="text"
+                  name="full_name"
+                  id="id_full_name"
+                  value="{{ form.full_name.value|default:'' }}"
+                  class="nl-input"
+                  placeholder="Enter your full name"
+                  maxlength="150"
+                  required
+                />
+                {% for error in form.full_name.errors %}
+                <div class="chk-field-error">{{ error }}</div>
+                {% endfor %}
+              </div>
+
+              <div class="col-12 col-md-6">
+                <label for="id_phone_number" class="nl-label">
+                  Phone Number <span class="auth-required">*</span>
+                </label>
+                <input
+                  type="text"
+                  name="phone_number"
+                  id="id_phone_number"
+                  value="{{ form.phone_number.value|default:'' }}"
+                  class="nl-input"
+                  placeholder="+91 98204 55120"
+                  maxlength="20"
+                  required
+                />
+                {% for error in form.phone_number.errors %}
+                <div class="chk-field-error">{{ error }}</div>
+                {% endfor %}
+              </div>
+
+              <div class="col-12">
+                <label for="id_address" class="nl-label">
+                  Street Address <span class="auth-required">*</span>
+                </label>
+                <textarea
+                  name="address"
+                  id="id_address"
+                  rows="3"
+                  class="nl-input nl-textarea"
+                  placeholder="House number, building, street, locality"
+                  required
+                >{{ form.address.value|default:'' }}</textarea>
+                {% for error in form.address.errors %}
+                <div class="chk-field-error">{{ error }}</div>
+                {% endfor %}
+              </div>
+
+              <div class="col-12 col-md-4">
+                <label for="id_city" class="nl-label">
+                  City <span class="auth-required">*</span>
+                </label>
+                <input
+                  type="text"
+                  name="city"
+                  id="id_city"
+                  value="{{ form.city.value|default:'' }}"
+                  class="nl-input"
+                  placeholder="Mumbai"
+                  maxlength="100"
+                  required
+                />
+                {% for error in form.city.errors %}
+                <div class="chk-field-error">{{ error }}</div>
+                {% endfor %}
+              </div>
+
+              <div class="col-12 col-md-4">
+                <label for="id_state" class="nl-label">
+                  State <span class="auth-required">*</span>
+                </label>
+                <input
+                  type="text"
+                  name="state"
+                  id="id_state"
+                  value="{{ form.state.value|default:'' }}"
+                  class="nl-input"
+                  placeholder="Maharashtra"
+                  maxlength="100"
+                  required
+                />
+                {% for error in form.state.errors %}
+                <div class="chk-field-error">{{ error }}</div>
+                {% endfor %}
+              </div>
+
+              <div class="col-12 col-md-4">
+                <label for="id_postal_code" class="nl-label">
+                  Postal Code <span class="auth-required">*</span>
+                </label>
+                <input
+                  type="text"
+                  name="postal_code"
+                  id="id_postal_code"
+                  value="{{ form.postal_code.value|default:'' }}"
+                  class="nl-input"
+                  placeholder="400050"
+                  maxlength="20"
+                  required
+                />
+                {% for error in form.postal_code.errors %}
+                <div class="chk-field-error">{{ error }}</div>
+                {% endfor %}
+              </div>
+            </div>
+          </section>
+
+          <!-- Payment Method Card -->
+          <section class="chk-card" aria-label="Payment method">
+            <div class="chk-card-head">
+              <div>
+                <span class="chk-eyebrow">PAYMENT</span>
+                <h2 class="chk-card-title mb-0">Payment Method</h2>
+              </div>
+            </div>
+
+            <div class="chk-payment-option is-selected">
+              <div class="d-flex align-items-start gap-3">
+                <span class="chk-radio-dot" aria-hidden="true"></span>
+                <div>
+                  <div class="chk-payment-title">Cash on Delivery</div>
+                  <div class="chk-payment-desc">
+                    Pay comfortably when your handcrafted pieces arrive at your doorstep.
+                  </div>
+                </div>
+              </div>
+              <span class="bag-verified-pill">COD</span>
+            </div>
+          </section>
+        </form>
+      </div>
+
+      <!-- Right: Sticky Order Summary -->
+      <div class="col-12 col-lg-4">
+        <aside class="bag-summary-card">
+          <div class="bag-summary-head">
+            <div>
+              <span class="bag-summary-eyebrow">SUMMARY</span>
+              <h2 class="bag-summary-title mb-0">Order Summary</h2>
+            </div>
+            <span class="bag-summary-pill">{{ cart.total_items }} piece{{ cart.total_items|pluralize }}</span>
+          </div>
+
+          <!-- Compact Line Items -->
+          <div class="chk-items-list">
+            {% for item in cart_items %}
+            <div class="chk-item-mini">
+              <div class="chk-item-thumb">
+                {% if item.product.image %}
+                <img src="{{ item.product.image.url }}" alt="{{ item.product.name }}" loading="lazy" />
+                {% else %}
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#8a7e72" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <rect x="3" y="4" width="18" height="16" rx="2.5" />
+                  <circle cx="9" cy="9.5" r="1.5" />
+                  <path d="m21 16-5-5-6 6-3-3-4 4" />
+                </svg>
+                {% endif %}
+              </div>
+              <div class="min-w-0 flex-grow-1">
+                <div class="chk-item-name">{{ item.product.name }}</div>
+                <div class="chk-item-meta">
+                  {{ item.product.artisan.display_shop_name }} &middot; Qty {{ item.quantity }}
+                </div>
+              </div>
+              <div class="chk-item-price">&#8377;{{ item.subtotal|floatformat:0 }}</div>
+            </div>
             {% endfor %}
           </div>
 
-          {% endfor %}
+          <hr class="bag-summary-divider" />
 
-          <button type="submit" class="btn btn-dark w-100 mt-3">
-            Place Order – Cash on Delivery
-          </button>
-        </form>
-      </div>
-    </div>
-
-    <!-- Order Summary -->
-    <div class="col-lg-5">
-      <div class="card shadow-sm p-4">
-        <h4 class="mb-4">Order Summary</h4>
-
-        {% for item in cart_items %}
-
-        <div class="d-flex justify-content-between mb-3">
-          <div>
-            <strong>{{ item.product.name }}</strong>
-
-            <div class="text-muted small">Quantity: {{ item.quantity }}</div>
+          <!-- Price Breakdown -->
+          <div class="bag-breakdown">
+            <div class="bag-breakdown-row">
+              <span>Handcrafted Pieces</span>
+              <strong>&#8377;{{ cart.total_price|floatformat:0 }}</strong>
+            </div>
+            <div class="bag-breakdown-row">
+              <span>Direct Shipping ({{ studio_count }} studio{{ studio_count|pluralize }})</span>
+              <span class="bag-free-text">Free</span>
+            </div>
+            <div class="bag-breakdown-row">
+              <span>Insured Eco Packaging</span>
+              <span class="bag-free-text">Included</span>
+            </div>
           </div>
 
-          <span> ₹{{ item.subtotal }} </span>
-        </div>
+          <hr class="bag-summary-divider" />
 
-        {% endfor %}
+          <div class="bag-total-row">
+            <div>
+              <div class="bag-total-label">Estimated Total</div>
+              <div class="bag-total-note">Cash on Delivery</div>
+            </div>
+            <div class="bag-total-value">&#8377;{{ cart.total_price|floatformat:0 }}</div>
+          </div>
 
-        <hr />
+          <button type="submit" form="checkoutForm" class="bag-checkout-btn border-0">
+            Place Order &mdash; &#8377;{{ cart.total_price|floatformat:0 }} &rarr;
+          </button>
 
-        <div class="d-flex justify-content-between">
-          <strong>Total Amount</strong>
+          <a href="{% url 'cart_detail' %}" class="chk-back-link">
+            &larr; Edit Shopping Bag
+          </a>
 
-          <h5 class="fw-bold">₹{{ cart.total_price }}</h5>
-        </div>
-
-        <p class="text-muted small mt-3">Payment method: Cash on Delivery</p>
+          <ul class="bag-trust-list">
+            <li>
+              <span class="bag-trust-icon" aria-hidden="true">&#10003;</span>
+              <span><strong>88% of your purchase</strong> goes directly to the artisan studio.</span>
+            </li>
+            <li>
+              <span class="bag-trust-icon" aria-hidden="true">&#10003;</span>
+              <span>Hand-packed in plastic-free, insured transit protection.</span>
+            </li>
+            <li>
+              <span class="bag-trust-icon" aria-hidden="true">&#10003;</span>
+              <span>Every maker is verified by Craftopia curators.</span>
+            </li>
+          </ul>
+        </aside>
       </div>
     </div>
   </div>
-</div>
+</section>
 
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+  (function () {
+    const buttons = document.querySelectorAll(".js-chk-addr-btn");
+    if (!buttons.length) return;
+
+    const fullName = document.getElementById("id_full_name");
+    const phone = document.getElementById("id_phone_number");
+    const address = document.getElementById("id_address");
+    const city = document.getElementById("id_city");
+    const state = document.getElementById("id_state");
+    const postal = document.getElementById("id_postal_code");
+
+    buttons.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        buttons.forEach((b) => b.classList.remove("is-selected"));
+        btn.classList.add("is-selected");
+        if (fullName) fullName.value = btn.dataset.fullName || "";
+        if (phone) phone.value = btn.dataset.phone || "";
+        if (address) address.value = btn.dataset.street || "";
+        if (city) city.value = btn.dataset.city || "";
+        if (state) state.value = btn.dataset.state || "";
+        if (postal) postal.value = btn.dataset.postal || "";
+      });
+    });
+  })();
+</script>
 {% endblock %}

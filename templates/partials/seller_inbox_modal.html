@@ -1,0 +1,295 @@
+<!-- Seller Inbox Modal -->
+<div
+  class="modal fade"
+  id="sellerInboxModal"
+  tabindex="-1"
+  aria-labelledby="sellerInboxLabel"
+  aria-hidden="true"
+>
+  <div class="modal-dialog modal-dialog-centered modal-xl">
+    <div class="modal-content seller-modal-content seller-inbox-content">
+      <div class="seller-modal-header">
+        <div>
+          <span class="seller-panel-eyebrow">DIRECT FROM BUYERS</span>
+          <h2 class="seller-panel-title mb-0" id="sellerInboxLabel">
+            Studio Inbox
+          </h2>
+        </div>
+        <button
+          type="button"
+          class="pd-modal-close position-static"
+          data-bs-dismiss="modal"
+          aria-label="Close"
+        >
+          <svg
+            width="16"
+            height="16"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.8"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <path d="M18 6 6 18" />
+            <path d="m6 6 12 12" />
+          </svg>
+        </button>
+      </div>
+
+      {% if seller_inbox_messages %}
+      <div class="seller-inbox-grid">
+        <!-- Left Message List -->
+        <div class="seller-inbox-list" role="tablist" aria-label="Buyer messages">
+          {% for msg in seller_inbox_messages %}
+          <button
+            type="button"
+            class="seller-inbox-item {% if forloop.first %}is-active{% endif %} {% if not msg.is_read %}is-unread{% endif %}"
+            data-msg-id="{{ msg.id }}"
+            data-msg-sender="{{ msg.sender.get_full_name|default:msg.sender.username }}"
+            data-msg-email="{{ msg.sender.email }}"
+            data-msg-subject="{{ msg.subject|default:'Studio Inquiry' }}"
+            data-msg-body="{{ msg.body }}"
+            data-msg-time="{{ msg.created_at|date:'M d, Y g:i A' }}"
+            data-msg-reply="{{ msg.reply_text }}"
+            data-msg-replied-at="{% if msg.replied_at %}{{ msg.replied_at|date:'M d, Y g:i A' }}{% endif %}"
+            data-reply-url="{% url 'artisan_message_reply' msg.id %}"
+            data-read-url="{% url 'artisan_message_read' msg.id %}"
+          >
+            <div class="seller-inbox-item-top">
+              <strong class="seller-inbox-sender">
+                {% if not msg.is_read %}
+                <span class="seller-inbox-unread-dot" aria-label="Unread"></span>
+                {% endif %}
+                {{ msg.sender.get_full_name|default:msg.sender.username }}
+              </strong>
+              <span class="seller-inbox-time">{{ msg.created_at|timesince }} ago</span>
+            </div>
+            <div class="seller-inbox-subject">
+              {{ msg.subject|default:"Studio Inquiry" }}
+            </div>
+            <div class="d-flex align-items-center justify-content-between gap-2">
+              <span class="seller-inbox-preview">{{ msg.body|truncatechars:48 }}</span>
+              {% if msg.reply_text %}
+              <span class="seller-status-badge is-approved py-0 px-2" style="font-size: 10.5px;">Replied</span>
+              {% endif %}
+            </div>
+          </button>
+          {% endfor %}
+        </div>
+
+        <!-- Right Conversation & Reply Pane -->
+        <div class="seller-inbox-detail">
+          <div class="seller-inbox-detail-head">
+            <div>
+              <h3 class="seller-inbox-detail-subject" id="inboxSubject"></h3>
+              <div class="seller-inbox-detail-meta">
+                From <strong id="inboxSender"></strong>
+                <span class="text-muted">(&thinsp;<span id="inboxEmail"></span>&thinsp;)</span>
+                &middot; <span id="inboxTime"></span>
+              </div>
+            </div>
+          </div>
+
+          <div class="seller-inbox-thread">
+            <div class="seller-msg-bubble is-buyer">
+              <div class="seller-msg-bubble-label">Buyer message</div>
+              <div class="seller-msg-bubble-text" id="inboxBody"></div>
+            </div>
+
+            <div class="seller-msg-bubble is-seller d-none" id="inboxReplyBubble">
+              <div class="seller-msg-bubble-label">
+                Your reply &middot; <span id="inboxRepliedAt"></span>
+              </div>
+              <div class="seller-msg-bubble-text" id="inboxReplyText"></div>
+            </div>
+          </div>
+
+          <form
+            id="sellerInboxReplyForm"
+            method="POST"
+            action=""
+            class="seller-inbox-reply-form"
+          >
+            {% csrf_token %}
+            <label for="inboxReplyInput" class="auth-label mb-2">
+              Reply to buyer
+            </label>
+            <textarea
+              id="inboxReplyInput"
+              name="reply_text"
+              rows="3"
+              class="auth-input wizard-textarea"
+              placeholder="Write your reply..."
+              {% if seller_nav_status != 'APPROVED' %}disabled{% endif %}
+              required
+            ></textarea>
+            <div class="d-flex align-items-center justify-content-between gap-2 mt-2 flex-wrap">
+              <span class="small text-muted" id="inboxReplyStatus"></span>
+              <button
+                type="submit"
+                id="inboxReplyBtn"
+                class="btn-seller-primary"
+                {% if seller_nav_status != 'APPROVED' %}disabled{% endif %}
+              >
+                Send Reply
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+      {% else %}
+      <div class="seller-empty-inline py-5">
+        No messages yet. Inquiries from collectors viewing your studio profile
+        will appear here.
+      </div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+
+<script>
+  (function () {
+    const modalEl = document.getElementById("sellerInboxModal");
+    if (!modalEl) return;
+
+    const items = Array.from(modalEl.querySelectorAll(".seller-inbox-item"));
+    if (!items.length) return;
+
+    const subjectEl = document.getElementById("inboxSubject");
+    const senderEl = document.getElementById("inboxSender");
+    const emailEl = document.getElementById("inboxEmail");
+    const timeEl = document.getElementById("inboxTime");
+    const bodyEl = document.getElementById("inboxBody");
+    const replyBubble = document.getElementById("inboxReplyBubble");
+    const replyTextEl = document.getElementById("inboxReplyText");
+    const repliedAtEl = document.getElementById("inboxRepliedAt");
+    const replyForm = document.getElementById("sellerInboxReplyForm");
+    const replyInput = document.getElementById("inboxReplyInput");
+    const replyBtn = document.getElementById("inboxReplyBtn");
+    const replyStatus = document.getElementById("inboxReplyStatus");
+    const navDot = document.getElementById("sellerMessageDot");
+
+    let activeItem = items[0];
+
+    function getCsrf() {
+      const el = replyForm.querySelector("[name=csrfmiddlewaretoken]");
+      return el ? el.value : "";
+    }
+
+    function updateNavDot(unread) {
+      if (navDot) {
+        navDot.classList.toggle("d-none", unread < 1);
+      }
+    }
+
+    function selectMessage(item, markRead) {
+      activeItem = item;
+      items.forEach((b) => b.classList.remove("is-active"));
+      item.classList.add("is-active");
+
+      subjectEl.textContent = item.dataset.msgSubject || "Studio Inquiry";
+      senderEl.textContent = item.dataset.msgSender || "";
+      emailEl.textContent = item.dataset.msgEmail || "";
+      timeEl.textContent = item.dataset.msgTime || "";
+      bodyEl.textContent = item.dataset.msgBody || "";
+      replyForm.setAttribute("action", item.dataset.replyUrl || "");
+      replyInput.value = "";
+      replyStatus.textContent = "";
+
+      if (item.dataset.msgReply) {
+        replyTextEl.textContent = item.dataset.msgReply;
+        repliedAtEl.textContent = item.dataset.msgRepliedAt || "Sent";
+        replyBubble.classList.remove("d-none");
+        if (replyBtn) replyBtn.textContent = "Update Reply";
+      } else {
+        replyBubble.classList.add("d-none");
+        if (replyBtn) replyBtn.textContent = "Send Reply";
+      }
+
+      if (markRead && item.classList.contains("is-unread") && item.dataset.readUrl) {
+        fetch(item.dataset.readUrl, {
+          method: "POST",
+          headers: {
+            "X-CSRFToken": getCsrf(),
+            "X-Requested-With": "XMLHttpRequest",
+          },
+        })
+          .then((r) => r.json())
+          .then((data) => {
+            if (data.ok) {
+              item.classList.remove("is-unread");
+              const dot = item.querySelector(".seller-inbox-unread-dot");
+              if (dot) dot.remove();
+              updateNavDot(data.unread_count);
+            }
+          })
+          .catch(() => {});
+      }
+    }
+
+    items.forEach((item) => {
+      item.addEventListener("click", () => selectMessage(item, true));
+    });
+
+    modalEl.addEventListener("shown.bs.modal", () => {
+      selectMessage(activeItem, true);
+    });
+
+    replyForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      if (!activeItem || !replyInput.value.trim()) return;
+
+      if (replyBtn) replyBtn.disabled = true;
+      replyStatus.textContent = "Sending...";
+
+      const formData = new FormData(replyForm);
+      fetch(replyForm.getAttribute("action"), {
+        method: "POST",
+        headers: {
+          "X-CSRFToken": getCsrf(),
+          "X-Requested-With": "XMLHttpRequest",
+        },
+        body: formData,
+      })
+        .then((r) => r.json().then((d) => ({ status: r.status, data: d })))
+        .then(({ data }) => {
+          if (data.ok) {
+            activeItem.dataset.msgReply = data.reply_text;
+            activeItem.dataset.msgRepliedAt = data.replied_at;
+            activeItem.classList.remove("is-unread");
+            const dot = activeItem.querySelector(".seller-inbox-unread-dot");
+            if (dot) dot.remove();
+            if (!activeItem.querySelector(".seller-status-badge")) {
+              const row = activeItem.querySelector(".d-flex.align-items-center");
+              if (row) {
+                const badge = document.createElement("span");
+                badge.className = "seller-status-badge is-approved py-0 px-2";
+                badge.style.fontSize = "10.5px";
+                badge.textContent = "Replied";
+                row.appendChild(badge);
+              }
+            }
+            replyTextEl.textContent = data.reply_text;
+            repliedAtEl.textContent = data.replied_at;
+            replyBubble.classList.remove("d-none");
+            replyInput.value = "";
+            replyStatus.textContent = "Reply sent!";
+            updateNavDot(data.unread_count);
+            if (replyBtn) replyBtn.textContent = "Update Reply";
+          } else {
+            replyStatus.textContent = data.error || "Could not send reply.";
+          }
+        })
+        .catch(() => {
+          replyStatus.textContent = "Could not send reply.";
+        })
+        .finally(() => {
+          if (replyBtn) replyBtn.disabled = false;
+        });
+    });
+
+    selectMessage(items[0], false);
+  })();
+</script>

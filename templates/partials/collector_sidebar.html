@@ -1,0 +1,94 @@
+<aside class="collector-sidebar">
+  <!-- Profile Summary Card -->
+  <div class="collector-summary-card">
+    <div class="d-flex align-items-center gap-3">
+      <div class="collector-initials-box">{{ nav_user_initials|default:"U" }}</div>
+      <div class="min-w-0">
+        <div class="collector-role-eyebrow">
+          {% if user.role == 'ARTISAN' %}BUYER MODE{% else %}COLLECTOR{% endif %}
+        </div>
+        <div class="collector-summary-name">{{ nav_user_full_name|default:user.username }}</div>
+        {% if collector_display_location %}
+        <div class="collector-summary-loc">{{ collector_display_location }}</div>
+        {% endif %}
+      </div>
+    </div>
+
+    <hr class="collector-summary-divider" />
+
+    <div class="row g-2">
+      <div class="col-6">
+        <div class="collector-mini-label">COLLECTED</div>
+        <div class="collector-mini-value">
+          {{ collector_pieces_collected|default:0 }} Piece{{ collector_pieces_collected|default:0|pluralize }}
+        </div>
+      </div>
+      <div class="col-6">
+        <div class="collector-mini-label">MEMBER SINCE</div>
+        <div class="collector-mini-value">{{ user.date_joined|date:"M Y" }}</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Navigation Menu -->
+  <nav class="collector-nav" aria-label="Account navigation">
+    <a
+      href="{% url 'dashboard' %}"
+      class="collector-nav-item {% if collector_active_tab == 'overview' %}is-active{% endif %}"
+    >
+      <span>Overview</span>
+    </a>
+
+    <a
+      href="{% url 'order_history' %}"
+      class="collector-nav-item {% if collector_active_tab == 'orders' %}is-active{% endif %}"
+    >
+      <span>My Orders</span>
+      {% if collector_total_orders %}
+      <span class="collector-nav-badge">{{ collector_total_orders }}</span>
+      {% endif %}
+    </a>
+
+    <a
+      href="{% url 'wishlist_detail' %}"
+      class="collector-nav-item {% if collector_active_tab == 'wishlist' %}is-active{% endif %}"
+    >
+      <span>Wishlist</span>
+      {% if collector_saved_count %}
+      <span class="collector-nav-badge">{{ collector_saved_count }}</span>
+      {% endif %}
+    </a>
+
+    <a
+      href="{% url 'followed_artisans' %}"
+      class="collector-nav-item {% if collector_active_tab == 'following' %}is-active{% endif %}"
+    >
+      <span>Followed Artisans</span>
+      {% if collector_followed_count %}
+      <span class="collector-nav-badge">{{ collector_followed_count }}</span>
+      {% endif %}
+    </a>
+
+    <a
+      href="{% url 'profile_settings' %}"
+      class="collector-nav-item {% if collector_active_tab == 'profile' %}is-active{% endif %}"
+    >
+      <span>Profile &amp; Addresses</span>
+    </a>
+  </nav>
+
+  {% if user.role != 'ARTISAN' %}
+  <!-- For Makers Card (only for regular customers) -->
+  <div class="collector-makers-card">
+    <span class="collector-makers-eyebrow">FOR MAKERS</span>
+    <h3 class="collector-makers-title">Craft with your own hands?</h3>
+    <p class="collector-makers-desc">
+      Apply for a verified artisan studio to share small-batch pieces directly
+      with collectors.
+    </p>
+    <a href="{% url 'artisan_get_started' %}" class="btn-collector-apply">
+      Apply as an Artisan &rarr;
+    </a>
+  </div>
+  {% endif %}
+</aside>

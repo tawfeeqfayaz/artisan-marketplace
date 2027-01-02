@@ -2,127 +2,619 @@
 
 <!doctype html>
 <html lang="en">
+  <head>
+    <meta charset="UTF-8" />
 
-<head>
-  <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{% block title %}Craftopia - Artisan Marketplace{% endblock %}</title>
 
-  <title>{% block title %}KalaSetu - Artisan Marketplace{% endblock %}</title>
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+      rel="stylesheet"
+    />
 
-  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&family=Playfair+Display:wght@400;500;600&display=swap"
+      rel="stylesheet"
+    />
 
-  <link rel="stylesheet" href="{% static 'css/style.css' %}" />
-</head>
+    <link rel="stylesheet" href="{% static 'css/style.css' %}?v=50" />
+  </head>
 
-<body>
-  <!-- Navigation Bar -->
+  <body class="{% block body_class %}{% endblock %}">
+    <!-- Navigation Bar -->
 
-  <nav class="navbar navbar-expand-lg navbar-light bg-white shadow-sm">
-    <div class="container">
-      <a class="navbar-brand logo" href="/"> KalaSetu<span>.</span> </a>
+    <nav class="navbar navbar-expand-lg site-navbar">
+      <div class="container">
+        <a
+          class="navbar-brand site-logo"
+          href="{% if is_seller_mode %}{% url 'dashboard' %}{% else %}{% url 'home' %}{% endif %}"
+        >
+          <img
+            src="{% static 'images/craftopia-logo.svg' %}"
+            alt="Craftopia"
+            class="site-logo-img"
+            height="44"
+          />
+        </a>
 
-      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarContent">
-        <span class="navbar-toggler-icon"></span>
-      </button>
+        <button
+          class="navbar-toggler border-0 shadow-none"
+          type="button"
+          data-bs-toggle="collapse"
+          data-bs-target="#navbarContent"
+          aria-controls="navbarContent"
+          aria-expanded="false"
+          aria-label="Toggle navigation"
+        >
+          <span class="navbar-toggler-icon"></span>
+        </button>
 
-      <div class="collapse navbar-collapse" id="navbarContent">
-        <ul class="navbar-nav ms-auto align-items-lg-center">
-          <li class="nav-item">
-            <a class="nav-link" href="/">Home</a>
-          </li>
+        <div class="collapse navbar-collapse" id="navbarContent">
+          {% if is_seller_mode %}
+          <ul class="navbar-nav site-nav-left align-items-lg-center">
+            <li class="nav-item">
+              <a
+                href="{% url 'dashboard' %}"
+                class="nav-link site-nav-link seller-nav-tab {% if seller_nav_active == 'overview' or request.resolver_match.url_name == 'dashboard' %}is-active{% endif %}"
+                >Dashboard</a
+              >
+            </li>
+            <li class="nav-item">
+              <a
+                href="{% url 'artisan_listings' %}"
+                class="nav-link site-nav-link seller-nav-tab {% if seller_nav_active == 'listings' %}is-active{% endif %}"
+                >My Listings</a
+              >
+            </li>
+            <li class="nav-item">
+              <a
+                href="{% url 'artisan_orders' %}"
+                class="nav-link site-nav-link seller-nav-tab {% if seller_nav_active == 'orders' or request.resolver_match.url_name == 'artisan_orders' %}is-active{% endif %}"
+                >Orders</a
+              >
+            </li>
+            <li class="nav-item">
+              <a
+                href="{% url 'artisan_earnings' %}"
+                class="nav-link site-nav-link seller-nav-tab {% if seller_nav_active == 'earnings' %}is-active{% endif %}"
+                >Earnings</a
+              >
+            </li>
+            <li class="nav-item">
+              <a
+                href="{% url 'artisan_profile' %}"
+                class="nav-link site-nav-link seller-nav-tab {% if seller_nav_active == 'profile' %}is-active{% endif %}"
+                >Studio Profile</a
+              >
+            </li>
+          </ul>
 
-          <li class="nav-item">
-            <a class="nav-link" href="#">Products</a>
-          </li>
+          <ul class="navbar-nav ms-auto site-nav-right align-items-lg-center">
+            <li class="nav-item">
+              <a
+                href="{% url 'artisan_orders' %}"
+                class="site-icon-btn"
+                aria-label="Order notifications"
+                title="Pending orders: {{ seller_pending_orders_count|default:0 }}"
+              >
+                <svg
+                  class="site-nav-icon"
+                  width="24"
+                  height="24"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="#181d31"
+                  stroke-width="1.65"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <path
+                    d="M18 8.5a6 6 0 1 0-12 0c0 5.5-2.5 7.5-2.5 7.5h17S18 14 18 8.5Z"
+                  />
+                  <path d="M13.73 20a2 2 0 0 1-3.46 0" />
+                </svg>
+                {% if seller_pending_orders_count %}
+                <span class="site-icon-dot" aria-hidden="true"></span>
+                {% endif %}
+              </a>
+            </li>
 
-          <li class="nav-item">
-            <a class="nav-link" href="#">Artisans</a>
-          </li>
+            <li class="nav-item">
+              <button
+                type="button"
+                class="site-icon-btn border-0 bg-transparent"
+                data-bs-toggle="modal"
+                data-bs-target="#sellerInboxModal"
+                aria-label="Messages inbox"
+                title="Studio Inbox"
+              >
+                <svg
+                  class="site-nav-icon"
+                  width="24"
+                  height="24"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="#181d31"
+                  stroke-width="1.65"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <path
+                    d="M21 12a8.5 8.5 0 0 1-12.5 7.5L4 20.5l1.2-4.1A8.5 8.5 0 1 1 21 12Z"
+                  />
+                  <path d="M8.5 10.5h7" />
+                  <path d="M8.5 14h4.5" />
+                </svg>
+                <span
+                  id="sellerMessageDot"
+                  class="site-icon-dot {% if not seller_unread_messages_count %}d-none{% endif %}"
+                  aria-hidden="true"
+                ></span>
+              </button>
+            </li>
 
-          <li class="nav-item">
-            <a class="nav-link" href="#">About Us</a>
-          </li>
-
-          <li class="nav-item ms-lg-3">
-            {% if user.is_authenticated %}
-            {% if user.role == 'CUSTOMER' %}
-
-          <li class="nav-item">
-            <a class="nav-link" href="{% url 'cart_detail' %}">
-              Shopping Cart
-            </a>
-          </li>
-          <li class="nav-item">
-            <a class="nav-link" href="{% url 'order_history' %}">
-              My Orders
-            </a>
-          </li>
-
-          {% endif %}
-
-          <li class="nav-item ms-lg-3">
-
-            <a href="{% url 'dashboard' %}" class="btn btn-dark">
-              My Dashboard
-            </a>
-
-          </li>
-
-          <li class="nav-item ms-lg-2">
-
-            <form method="POST" action="{% url 'logout' %}">
-
-              {% csrf_token %}
-
-              <button type="submit" class="btn btn-outline-dark">
-                Logout
+            <li class="nav-item dropdown">
+              <button
+                class="site-profile-pill seller-profile-pill"
+                type="button"
+                id="sellerAccountDropdown"
+                data-bs-toggle="dropdown"
+                aria-expanded="false"
+              >
+                <span class="site-profile-avatar seller-profile-avatar">
+                  {{ seller_nav_initials }}
+                  {% if seller_nav_status == 'APPROVED' %}
+                  <span class="seller-avatar-dot" aria-hidden="true"></span>
+                  {% endif %}
+                </span>
+                <span class="site-profile-name">{{ seller_nav_short_name }}</span>
+                <svg
+                  class="site-profile-chevron"
+                  width="14"
+                  height="14"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <path d="m6 9 6 6 6-6" />
+                </svg>
               </button>
 
-            </form>
+              <div
+                class="dropdown-menu dropdown-menu-end site-profile-dropdown"
+                aria-labelledby="sellerAccountDropdown"
+              >
+                <div class="site-dd-header">
+                  <div class="d-flex align-items-center justify-content-between gap-2">
+                    <div class="site-dd-fullname">{{ seller_nav_studio }}</div>
+                    {% if seller_nav_status == 'APPROVED' %}
+                    <span class="seller-status-badge is-approved">Verified</span>
+                    {% elif seller_nav_status == 'PENDING' %}
+                    <span class="seller-status-badge is-pending">Pending</span>
+                    {% else %}
+                    <span class="seller-status-badge is-rejected">Rejected</span>
+                    {% endif %}
+                  </div>
+                  <div class="site-dd-email">
+                    {{ seller_nav_full_name }}{% if seller_nav_location %} &middot; {{ seller_nav_location }}{% endif %}
+                  </div>
+                </div>
 
-          </li>
+                <div class="site-dd-section">
+                  <a href="{% url 'artisan_profile' %}" class="site-dd-item">
+                    Studio Profile &amp; Bio
+                  </a>
+                  <a href="{% url 'artisan_earnings' %}" class="site-dd-item">
+                    Payout Settings
+                  </a>
+                  <form method="POST" action="{% url 'switch_mode' %}">
+                    {% csrf_token %}
+                    <input type="hidden" name="mode" value="BUYER" />
+                    <button
+                      type="submit"
+                      class="site-dd-item border-0 bg-transparent text-start"
+                    >
+                      View Public Storefront
+                    </button>
+                  </form>
+                </div>
 
+                <div class="site-dd-footer">
+                  <form method="POST" action="{% url 'switch_mode' %}">
+                    {% csrf_token %}
+                    <input type="hidden" name="mode" value="BUYER" />
+                    <button type="submit" class="site-dd-signout">
+                      Switch to Buyer View
+                    </button>
+                  </form>
+                  <form method="POST" action="{% url 'logout' %}">
+                    {% csrf_token %}
+                    <button type="submit" class="site-dd-signout">
+                      Sign Out
+                    </button>
+                  </form>
+                </div>
+              </div>
+            </li>
+          </ul>
           {% else %}
+          <ul class="navbar-nav site-nav-left align-items-lg-center">
+            <li class="nav-item">
+              <a class="nav-link site-nav-link" href="{% url 'product_list' %}"
+                >Collections</a
+              >
+            </li>
+            <li class="nav-item">
+              <a class="nav-link site-nav-link" href="{% url 'home' %}#artisans"
+                >Artisans</a
+              >
+            </li>
+            <li class="nav-item">
+              <a class="nav-link site-nav-link" href="#">Blog</a>
+            </li>
+          </ul>
 
-          <li class="nav-item ms-lg-3">
+          <ul class="navbar-nav ms-auto site-nav-right align-items-lg-center">
+            {% if is_buyer_mode %}
+            <li class="nav-item">
+              <a
+                href="{% url 'wishlist_detail' %}"
+                class="site-icon-btn"
+                aria-label="Wishlist"
+                title="Wishlist"
+              >
+                <svg
+                  class="site-nav-icon"
+                  width="24"
+                  height="24"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="#181d31"
+                  stroke-width="1.65"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <path
+                    d="M20.4 4.8a5.2 5.2 0 0 0-7.4 0L12 5.8l-1-1a5.2 5.2 0 0 0-7.4 7.4l1 1L12 20.6l7.4-7.4 1-1a5.2 5.2 0 0 0 0-7.4Z"
+                  />
+                </svg>
+                {% if nav_wishlist_count %}
+                <span class="site-icon-badge site-icon-badge--wishlist"
+                  >{{ nav_wishlist_count }}</span
+                >
+                {% endif %}
+              </a>
+            </li>
 
-            <a href="{% url 'login' %}" class="btn btn-outline-dark">
-              Login
-            </a>
+            <li class="nav-item">
+              <a
+                href="{% url 'cart_detail' %}"
+                class="site-icon-btn"
+                aria-label="Shopping Bag"
+                title="Shopping Cart"
+              >
+                <svg
+                  class="site-nav-icon"
+                  width="24"
+                  height="24"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="#181d31"
+                  stroke-width="1.65"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <path
+                    d="M5.5 9.5L4.5 20a1 1 0 0 0 1 1h13a1 1 0 0 0 1-1l-1-10.5a1 1 0 0 0-1-.9H6.5a1 1 0 0 0-1 .9Z"
+                  />
+                  <path d="M8.5 8.6V7a3.5 3.5 0 0 1 7 0v1.6" />
+                </svg>
+                {% if nav_cart_count %}
+                <span class="site-icon-badge site-icon-badge--bag"
+                  >{{ nav_cart_count }}</span
+                >
+                {% endif %}
+              </a>
+            </li>
 
-          </li>
+            <li class="nav-item dropdown">
+              <button
+                class="site-profile-pill"
+                type="button"
+                id="buyerAccountDropdown"
+                data-bs-toggle="dropdown"
+                aria-expanded="false"
+              >
+                <span class="site-profile-avatar"
+                  >{{ nav_user_initials }}</span
+                >
+                <span class="site-profile-name">{{ nav_user_short_name }}</span>
+                <svg
+                  class="site-profile-chevron"
+                  width="14"
+                  height="14"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <path d="m6 9 6 6 6-6" />
+                </svg>
+              </button>
 
-          <li class="nav-item ms-lg-2">
+              <div
+                class="dropdown-menu dropdown-menu-end site-profile-dropdown"
+                aria-labelledby="buyerAccountDropdown"
+              >
+                <div class="site-dd-header">
+                  <div class="site-dd-fullname">{{ nav_user_full_name }}</div>
+                  <div class="site-dd-email">{{ user.email }}</div>
+                </div>
 
-            <a href="{% url 'customer_register' %}" class="btn btn-dark">
-              Register
-            </a>
+                <div class="site-dd-section">
+                  <a
+                    href="{% url 'order_history' %}"
+                    class="site-dd-item site-dd-item--between"
+                  >
+                    <span>My Orders</span>
+                    {% if nav_in_transit_count %}
+                    <span class="site-dd-transit-pill"
+                      >{{ nav_in_transit_count }} in transit</span
+                    >
+                    {% endif %}
+                  </a>
+                  <a href="{% url 'followed_artisans' %}" class="site-dd-item"
+                    >Followed Artisans</a
+                  >
+                  <a href="{% url 'profile_settings' %}" class="site-dd-item"
+                    >Account &amp; Addresses</a
+                  >
+                </div>
 
-          </li>
+                <div class="site-dd-section">
+                  {% if user.role == 'ARTISAN' %}
+                  <form method="POST" action="{% url 'switch_mode' %}">
+                    {% csrf_token %}
+                    <input type="hidden" name="mode" value="SELLER" />
+                    <button
+                      type="submit"
+                      class="site-dd-item site-dd-item--accent border-0 bg-transparent text-start"
+                    >
+                      Switch to Seller Mode &rarr;
+                    </button>
+                  </form>
+                  {% else %}
+                  <a
+                    href="{% url 'artisan_get_started' %}"
+                    class="site-dd-item site-dd-item--accent"
+                  >
+                    Join as Artisan &rarr;
+                  </a>
+                  {% endif %}
+                </div>
 
+                <div class="site-dd-footer">
+                  <form method="POST" action="{% url 'logout' %}">
+                    {% csrf_token %}
+                    <button type="submit" class="site-dd-signout">
+                      Sign Out
+                    </button>
+                  </form>
+                </div>
+              </div>
+            </li>
+            {% else %}
+            <li class="nav-item">
+              <a
+                class="nav-link site-nav-action-link"
+                href="{% url 'artisan_get_started' %}"
+                >Sell Your Craft</a
+              >
+            </li>
+
+            <li class="nav-item">
+              <a href="{% url 'login' %}" class="btn btn-signin">Sign In</a>
+            </li>
+
+            <li class="nav-item">
+              <a
+                href="{% url 'login' %}"
+                class="site-bag-link"
+                aria-label="Sign in to view bag"
+                title="Sign in"
+              >
+                <svg
+                  class="site-bag-icon"
+                  width="24"
+                  height="24"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="#202020"
+                  stroke-width="1.6"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <path
+                    d="M5.5 9.5L4.5 20a1 1 0 0 0 1 1h13a1 1 0 0 0 1-1l-1-10.5a1 1 0 0 0-1-.9H6.5a1 1 0 0 0-1 .9Z"
+                  />
+                  <path d="M8.5 8.6V7a3.5 3.5 0 0 1 7 0v1.6" />
+                </svg>
+              </a>
+            </li>
+            {% endif %}
+          </ul>
           {% endif %}
-          </li>
-        </ul>
+        </div>
+      </div>
+    </nav>
+
+    {% if messages %}
+    <div class="site-messages-wrap">
+      <div class="container mt-3">
+        {% for message in messages %}
+        <div
+          class="alert alert-{% if message.tags == 'error' %}danger{% elif message.tags %}{{ message.tags }}{% else %}info{% endif %} alert-dismissible fade show"
+          role="alert"
+        >
+          {{ message }}
+          <button
+            type="button"
+            class="btn-close"
+            data-bs-dismiss="alert"
+            aria-label="Close"
+          ></button>
+        </div>
+        {% endfor %}
       </div>
     </div>
-  </nav>
+    {% endif %} {% block content %} {% endblock %}
 
-  {% block content %} {% endblock %}
+    <!-- Footer -->
 
-  <!-- Footer -->
+    <footer class="site-footer">
+      <div class="container">
+        <div class="row gy-4 align-items-start">
+          <div class="col-lg-5">
+            <a
+              href="{% if is_seller_mode %}{% url 'dashboard' %}{% else %}{% url 'home' %}{% endif %}"
+              class="site-footer-logo"
+            >
+              <img
+                src="{% static 'images/craftopia-logo.svg' %}"
+                alt="Craftopia"
+                class="site-footer-logo-img"
+                height="46"
+              />
+            </a>
+            <p class="site-footer-desc">
+              A quiet marketplace connecting independent artisans with
+              thoughtful collectors. Open to browse, curated with care.
+            </p>
+          </div>
 
-  <footer class="footer">
-    <div class="container text-center">
-      <h3>KalaSetu.</h3>
+          <div class="col-6 col-md-4 col-lg-2 offset-lg-1">
+            <h5 class="site-footer-heading">Collections</h5>
+            <ul class="site-footer-links">
+              <li><a href="{% url 'product_list' %}">Home Decor</a></li>
+              <li><a href="{% url 'product_list' %}">Jewelry</a></li>
+              <li><a href="{% url 'product_list' %}">Art &amp; Wall Decor</a></li>
+              <li><a href="{% url 'product_list' %}">Clothing</a></li>
+              <li><a href="{% url 'product_list' %}">Gift Ideas</a></li>
+            </ul>
+          </div>
 
-      <p>Connecting traditional artisans with modern opportunities.</p>
+          <div class="col-6 col-md-4 col-lg-2">
+            <h5 class="site-footer-heading">Our Company</h5>
+            <ul class="site-footer-links">
+              <li><a href="{% url 'info_about' %}">About Us</a></li>
+              <li><a href="{% url 'info_contact' %}">Contact Us</a></li>
+              <li><a href="{% url 'home' %}#artisans">Artisans</a></li>
+              <li><a href="{% url 'artisan_get_started' %}">Sell Your Craft</a></li>
+              <li><a href="{% url 'info_faq' %}">FAQs</a></li>
+            </ul>
+          </div>
 
-      <p class="copyright">© 2026 KalaSetu. All rights reserved.</p>
-    </div>
-  </footer>
+          <div class="col-12 col-md-4 col-lg-2">
+            <h5 class="site-footer-heading">Help &amp; Support</h5>
+            <ul class="site-footer-links">
+              <li><a href="{% url 'info_terms' %}">Terms &amp; Conditions</a></li>
+              <li><a href="{% url 'info_privacy' %}">Privacy Policy</a></li>
+              <li><a href="{% url 'info_refunds' %}">Refund Policy</a></li>
+              <li><a href="{% url 'info_faq' %}">FAQs</a></li>
+              <li><a href="{% url 'info_contact' %}">Help</a></li>
+            </ul>
+          </div>
+        </div>
 
-  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-</body>
+        <hr class="site-footer-divider" />
 
+        <div class="site-footer-bottom">
+          <p class="site-footer-copy mb-0">
+            Copyright &copy; 2026 -
+            <a
+              href="{% if is_seller_mode %}{% url 'dashboard' %}{% else %}{% url 'home' %}{% endif %}"
+              class="site-footer-brand-link"
+              >Craftopia</a
+            >. All rights reserved
+          </p>
+
+          <div class="site-footer-socials">
+            <a href="#" class="site-footer-social" aria-label="YouTube">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <path d="M21.58 7.19a2.5 2.5 0 0 0-1.76-1.77C18.25 5 12 5 12 5s-6.25 0-7.82.42a2.5 2.5 0 0 0-1.76 1.77C2 8.76 2 12 2 12s0 3.24.42 4.81a2.5 2.5 0 0 0 1.76 1.77C5.75 19 12 19 12 19s6.25 0 7.82-.42a2.5 2.5 0 0 0 1.76-1.77C22 15.24 22 12 22 12s0-3.24-.42-4.81ZM10 15.05V8.95L15.2 12 10 15.05Z" />
+              </svg>
+            </a>
+            <a href="#" class="site-footer-social" aria-label="Facebook">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <path d="M20 2H4a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h8.62v-7.75h-2.6v-3.02h2.6V9.01c0-2.58 1.58-3.99 3.88-3.99 1.1 0 2.05.08 2.33.12v2.7h-1.6c-1.25 0-1.5.6-1.5 1.47v1.92h2.99l-.39 3.02h-2.6V22H20a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2Z" />
+              </svg>
+            </a>
+            <a href="#" class="site-footer-social" aria-label="Twitter">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <path d="M20 2H4a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2Zm-2.3 7.5c.01.14.01.28.01.42 0 4.28-3.26 9.21-9.21 9.21a9.16 9.16 0 0 1-4.96-1.45c.26.03.52.04.78.04a6.5 6.5 0 0 0 4.02-1.38 3.24 3.24 0 0 1-3.03-2.25c.2.04.41.06.61.06.3 0 .59-.04.86-.11a3.24 3.24 0 0 1-2.6-3.17v-.04c.43.24.94.39 1.47.41a3.24 3.24 0 0 1-1-4.33 9.19 9.19 0 0 0 6.67 3.38 3.24 3.24 0 0 1 5.52-2.95 6.46 6.46 0 0 0 2.06-.79 3.25 3.25 0 0 1-1.42 1.79 6.46 6.46 0 0 0 1.86-.51 6.56 6.56 0 0 1-1.63 1.68Z" />
+              </svg>
+            </a>
+            <a href="#" class="site-footer-social" aria-label="Instagram">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="3" y="3" width="18" height="18" rx="5" />
+                <circle cx="12" cy="12" r="4" />
+                <circle cx="17.2" cy="6.8" r="1" fill="currentColor" stroke="none" />
+              </svg>
+            </a>
+          </div>
+        </div>
+      </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    {% if is_seller_mode %}
+    {% include 'partials/seller_inbox_modal.html' %}
+    {% endif %}
+    <script>
+      (function () {
+        const navbar = document.querySelector(".site-navbar");
+        if (!navbar) return;
+        const collapseEl = document.getElementById("navbarContent");
+        let menuOpen = false;
+
+        const updateNavbar = () => {
+          navbar.classList.toggle(
+            "site-navbar--scrolled",
+            window.scrollY > 24 || menuOpen
+          );
+        };
+
+        if (collapseEl) {
+          collapseEl.addEventListener("show.bs.collapse", () => {
+            menuOpen = true;
+            updateNavbar();
+          });
+          collapseEl.addEventListener("hide.bs.collapse", () => {
+            menuOpen = false;
+            updateNavbar();
+          });
+        }
+
+        updateNavbar();
+        window.addEventListener("scroll", updateNavbar, { passive: true });
+      })();
+    </script>
+    {% block extra_scripts %}{% endblock %}
+  </body>
 </html>

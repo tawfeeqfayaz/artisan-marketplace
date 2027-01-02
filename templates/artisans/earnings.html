@@ -1,0 +1,126 @@
+{% extends 'base.html' %}
+
+{% block title %}Earnings & Settlements | Craftopia{% endblock %}
+
+{% block content %}
+
+<section class="seller-page">
+  <div class="container">
+    <div class="seller-surface">
+      <div class="seller-surface-header">
+        <div>
+          <span class="seller-panel-eyebrow">TRANSPARENT STUDIO PAYOUTS</span>
+          <h1 class="seller-surface-title">Earnings &amp; Settlements</h1>
+        </div>
+
+        <button
+          type="button"
+          class="btn-seller-primary"
+          {% if available_amount < 1 %}disabled{% endif %}
+          title="Bank payouts will be enabled once payment gateway is connected."
+        >
+          Withdraw ₹{{ available_amount }} to Bank
+        </button>
+      </div>
+
+      <hr class="seller-divider" />
+
+      <!-- 3 Earnings KPI Cards -->
+      <div class="row g-3 g-lg-4 mb-4">
+        <div class="col-12 col-md-4">
+          <div class="seller-kpi-card is-highlight">
+            <span class="seller-kpi-label">AVAILABLE TO WITHDRAW</span>
+            <div class="seller-kpi-value mt-2">₹{{ available_amount }}</div>
+            <div class="seller-kpi-foot">Cleared from delivered orders</div>
+          </div>
+        </div>
+        <div class="col-12 col-md-4">
+          <div class="seller-kpi-card">
+            <span class="seller-kpi-label">PENDING CLEARANCE</span>
+            <div class="seller-kpi-value mt-2">₹{{ pending_amount }}</div>
+            <div class="seller-kpi-foot">Releases upon delivery confirmation</div>
+          </div>
+        </div>
+        <div class="col-12 col-md-4">
+          <div class="seller-kpi-card">
+            <span class="seller-kpi-label">LIFETIME STUDIO EARNINGS</span>
+            <div class="seller-kpi-value mt-2">₹{{ lifetime_amount }}</div>
+            <div class="seller-kpi-foot">88% creator share &middot; Zero listing fees</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Payout Account + Settlement History -->
+      <div class="row g-4">
+        <div class="col-12 col-lg-4">
+          <div class="seller-panel h-100">
+            <div class="seller-panel-head">
+              <h2 class="seller-panel-title">Payout Account</h2>
+              {% if artisan.verification_status == 'APPROVED' %}
+              <span class="seller-status-badge is-approved">Verified</span>
+              {% else %}
+              <span class="seller-status-badge is-pending">Pending</span>
+              {% endif %}
+            </div>
+
+            <div class="seller-payout-box">
+              <div class="seller-order-strong">
+                {{ artisan.display_shop_name }}
+              </div>
+              <div class="seller-order-sub mt-1">
+                Owner: {{ user.get_full_name|default:user.username }}
+              </div>
+              <div class="seller-order-sub">
+                Location: {{ artisan.location }}
+              </div>
+              <div class="seller-order-sub mt-2">
+                Schedule: Weekly automatic transfers on delivery clearance
+              </div>
+            </div>
+
+            <button
+              type="button"
+              class="btn-seller-row-action w-100 mt-3"
+              disabled
+            >
+              Bank Payout Setup Coming Soon
+            </button>
+          </div>
+        </div>
+
+        <div class="col-12 col-lg-8">
+          <div class="seller-panel h-100">
+            <div class="seller-panel-head">
+              <h2 class="seller-panel-title">Settlement History</h2>
+              <span class="seller-order-sub">88% creator share</span>
+            </div>
+
+            {% if delivered_items %}
+            <div class="seller-payout-list">
+              {% for item in delivered_items %}
+              <div class="seller-payout-row">
+                <div>
+                  <div class="seller-order-strong">CS-{{ item.order.id }} &middot; {{ item.product_name }}</div>
+                  <div class="seller-order-sub">{{ item.order.created_at|date:"M d, Y" }}</div>
+                </div>
+                <div class="d-flex align-items-center gap-3">
+                  <span class="seller-order-price">₹{{ item.creator_amount }}</span>
+                  <span class="seller-status-pill is-delivered">Cleared</span>
+                </div>
+              </div>
+              {% endfor %}
+            </div>
+            {% else %}
+            <div class="seller-empty-inline">
+              No delivered orders settled yet. Earnings appear here once orders
+              are marked delivered.
+            </div>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+{% endblock %}

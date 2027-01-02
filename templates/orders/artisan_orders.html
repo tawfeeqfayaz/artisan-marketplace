@@ -1,113 +1,137 @@
-{% extends 'base.html' %} {% block title %}Manage Orders | KalaSetu{% endblock%}
+{% extends 'base.html' %}
+
+{% block title %}Orders & Fulfillment | Craftopia{% endblock %}
+
 {% block content %}
 
-<div class="container py-5">
-  <h2 class="mb-2">Manage Your Orders</h2>
+<section class="seller-page">
+  <div class="container">
+    <div class="seller-surface">
+      <div class="seller-surface-header">
+        <div>
+          <span class="seller-panel-eyebrow">DIRECT STUDIO SHIPPING</span>
+          <h1 class="seller-surface-title">Orders &amp; Fulfillment</h1>
+        </div>
 
-  <p class="text-muted mb-4">
-    View customer orders and manage product fulfilment.
-  </p>
+        <div class="seller-filter-pills" role="tablist" aria-label="Filter orders by status">
+          <button type="button" class="seller-filter-pill is-active" data-order-filter="ALL">All</button>
+          <button type="button" class="seller-filter-pill" data-order-filter="PENDING">Pending</button>
+          <button type="button" class="seller-filter-pill" data-order-filter="PROCESSING">Packing</button>
+          <button type="button" class="seller-filter-pill" data-order-filter="SHIPPED">Shipped</button>
+          <button type="button" class="seller-filter-pill" data-order-filter="DELIVERED">Delivered</button>
+        </div>
+      </div>
 
-  {% if order_items %}
+      {% if order_items %}
+      <div class="seller-orders-card">
+        <div class="table-responsive">
+          <table class="seller-orders-table">
+            <thead>
+              <tr>
+                <th>ORDER</th>
+                <th>COLLECTOR</th>
+                <th>HANDCRAFTED PIECE</th>
+                <th>TOTAL</th>
+                <th>STATUS</th>
+                <th class="text-end">ACTION</th>
+              </tr>
+            </thead>
+            <tbody id="sellerOrdersBody">
+              {% for item in order_items %}
+              <tr data-order-status="{{ item.item_status }}">
+                <td>
+                  <div class="seller-order-id">#CS-{{ item.order.id }}</div>
+                  <div class="seller-order-sub">{{ item.order.created_at|date:"M d, Y" }}</div>
+                </td>
+                <td>
+                  <div class="seller-order-strong">{{ item.order.full_name }}</div>
+                  <div class="seller-order-sub">{{ item.order.city }}, {{ item.order.state }}</div>
+                </td>
+                <td>
+                  <div class="seller-order-strong">{{ item.product_name }}</div>
+                  <div class="seller-order-sub">Qty: {{ item.quantity }}</div>
+                </td>
+                <td>
+                  <span class="seller-order-price">₹{{ item.subtotal|floatformat:0 }}</span>
+                </td>
+                <td>
+                  {% if item.item_status == 'PENDING' %}
+                  <span class="seller-status-pill is-pending">Pending</span>
+                  {% elif item.item_status == 'PROCESSING' %}
+                  <span class="seller-status-pill is-packing">Packing</span>
+                  {% elif item.item_status == 'SHIPPED' %}
+                  <span class="seller-status-pill is-shipped">Shipped</span>
+                  {% else %}
+                  <span class="seller-status-pill is-delivered">Delivered</span>
+                  {% endif %}
+                </td>
+                <td class="text-end">
+                  {% if item.item_status == 'PENDING' %}
+                  <form method="POST" action="{% url 'update_order_item_status' item.id %}" class="d-inline">
+                    {% csrf_token %}
+                    <input type="hidden" name="status" value="PROCESSING" />
+                    <button type="submit" class="btn-seller-table-cta">Start Packing</button>
+                  </form>
+                  {% elif item.item_status == 'PROCESSING' %}
+                  <form method="POST" action="{% url 'update_order_item_status' item.id %}" class="d-inline">
+                    {% csrf_token %}
+                    <input type="hidden" name="status" value="SHIPPED" />
+                    <button type="submit" class="btn-seller-table-cta">Mark Shipped</button>
+                  </form>
+                  {% elif item.item_status == 'SHIPPED' %}
+                  <form method="POST" action="{% url 'update_order_item_status' item.id %}" class="d-inline">
+                    {% csrf_token %}
+                    <input type="hidden" name="status" value="DELIVERED" />
+                    <button type="submit" class="btn-seller-table-cta">Mark Delivered</button>
+                  </form>
+                  {% else %}
+                  <span class="btn-seller-table-ghost">Completed</span>
+                  {% endif %}
+                </td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
 
-  <div class="table-responsive">
-    <table class="table table-bordered table-hover align-middle">
-      <thead class="table-dark">
-        <tr>
-          <th>Order ID</th>
-          <th>Product</th>
-          <th>Quantity</th>
-          <th>Customer</th>
-          <th>Delivery Location</th>
-          <th>Item Status</th>
-          <th>Update Status</th>
-        </tr>
-      </thead>
-
-      <tbody>
-        {% for item in order_items %}
-
-        <tr>
-          <td>#{{ item.order.id }}</td>
-
-          <td>{{ item.product_name }}</td>
-
-          <td>{{ item.quantity }}</td>
-
-          <td>
-            {{ item.order.full_name }}
-            <br />
-            <small class="text-muted"> {{ item.order.phone_number }} </small>
-          </td>
-
-          <td>
-            {{ item.order.city }}, {{ item.order.state }}
-            <br />
-            {{ item.order.postal_code }}
-          </td>
-
-          <td>
-            <span class="badge bg-secondary">
-              {{ item.get_item_status_display }}
-            </span>
-          </td>
-
-          <td>
-            {% if item.item_status != 'DELIVERED' %}
-
-            <form
-              method="POST"
-              action="{% url 'update_order_item_status' item.id %}"
-            >
-              {% csrf_token %}
-
-              <select
-                name="status"
-                class="form-select form-select-sm mb-2"
-                required
-              >
-                {% if item.item_status == 'PENDING' %}
-
-                <option value="PROCESSING">Processing</option>
-
-                {% elif item.item_status == 'PROCESSING' %}
-
-                <option value="SHIPPED">Shipped</option>
-
-                {% elif item.item_status == 'SHIPPED' %}
-
-                <option value="DELIVERED">Delivered</option>
-
-                {% endif %}
-              </select>
-
-              <button type="submit" class="btn btn-sm btn-dark w-100">
-                Update
-              </button>
-            </form>
-
-            {% else %}
-
-            <span class="text-success fw-bold"> Completed </span>
-
-            {% endif %}
-          </td>
-        </tr>
-
-        {% endfor %}
-      </tbody>
-    </table>
+      <div class="collection-empty-state d-none" id="ordersFilterEmpty">
+        <p class="collection-empty-text">No orders in this status yet.</p>
+      </div>
+      {% else %}
+      <div class="seller-empty-inline py-5 text-center">
+        No orders yet. Orders containing your handcrafted pieces will appear here.
+      </div>
+      {% endif %}
+    </div>
   </div>
+</section>
 
-  {% else %}
+{% endblock %}
 
-  <div class="text-center py-5">
-    <h4>No orders yet.</h4>
+{% block extra_scripts %}
+<script>
+  (function () {
+    const buttons = document.querySelectorAll("[data-order-filter]");
+    const rows = document.querySelectorAll("#sellerOrdersBody tr");
+    const emptyEl = document.getElementById("ordersFilterEmpty");
 
-    <p class="text-muted">Orders containing your products will appear here.</p>
-  </div>
-
-  {% endif %}
-</div>
-
+    buttons.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const filter = btn.dataset.orderFilter;
+        buttons.forEach((b) => b.classList.remove("is-active"));
+        btn.classList.add("is-active");
+        let shown = 0;
+        rows.forEach((row) => {
+          const match = filter === "ALL" || row.dataset.orderStatus === filter;
+          row.classList.toggle("d-none", !match);
+          if (match) shown += 1;
+        });
+        if (emptyEl && rows.length > 0) {
+          emptyEl.classList.toggle("d-none", shown > 0);
+        }
+      });
+    });
+  })();
+</script>
 {% endblock %}

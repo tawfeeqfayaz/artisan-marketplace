@@ -1,0 +1,121 @@
+{% extends 'base.html' %}
+
+{% block title %}Followed Artisans | Craftopia{% endblock %}
+
+{% block content %}
+
+<section class="collector-page">
+  <div class="container">
+    <div class="row g-4 g-xl-5 align-items-start">
+      <div class="col-12 col-lg-3">
+        {% include 'partials/collector_sidebar.html' %}
+      </div>
+
+      <div class="col-12 col-lg-9">
+        <div class="collector-main-head">
+          <div>
+            <span class="collector-eyebrow">INDEPENDENT MAKERS</span>
+            <h1 class="collector-main-title">Followed Artisans</h1>
+            <p class="collector-main-sub">
+              Stay updated when your favorite verified studios fire a new batch
+              or open custom commissions.
+            </p>
+          </div>
+        </div>
+
+        <hr class="collector-divider" />
+
+        {% if follows %}
+        <div class="row g-4">
+          {% for follow in follows %}
+          <div class="col-12 col-md-6">
+            <article class="followed-studio-card">
+              <a
+                href="{% url 'artisan_public_profile' follow.artisan.id %}"
+                class="followed-banner-link"
+              >
+                {% if follow.artisan.banner_image %}
+                <img
+                  src="{{ follow.artisan.banner_image.url }}"
+                  alt="{{ follow.artisan.display_shop_name }}"
+                  class="followed-banner-img"
+                />
+                {% elif follow.artisan.profile_image %}
+                <img
+                  src="{{ follow.artisan.profile_image.url }}"
+                  alt="{{ follow.artisan.display_shop_name }}"
+                  class="followed-banner-img"
+                />
+                {% else %}
+                <div class="followed-banner-placeholder" aria-hidden="true"></div>
+                {% endif %}
+
+                <span class="followed-verified-pill">VERIFIED STUDIO</span>
+                <span class="followed-location-text">{{ follow.artisan.location }}</span>
+              </a>
+
+              <div class="followed-card-body">
+                <div class="d-flex align-items-start justify-content-between gap-2 mb-3">
+                  <div class="min-w-0">
+                    <a
+                      href="{% url 'artisan_public_profile' follow.artisan.id %}"
+                      class="followed-studio-name"
+                    >
+                      {{ follow.artisan.display_shop_name }}
+                    </a>
+                    <div class="followed-studio-meta">
+                      {{ follow.artisan.user.get_full_name|default:follow.artisan.user.username }}
+                      &middot; {{ follow.artisan.specialization }}
+                    </div>
+                  </div>
+                  <span class="studio-curation-count flex-shrink-0">
+                    {{ follow.approved_pieces_count }} piece{{ follow.approved_pieces_count|pluralize }}
+                  </span>
+                </div>
+
+                <div class="followed-quote-box">
+                  &ldquo;{{ follow.artisan.tagline|default:follow.artisan.biography|truncatechars:95 }}&rdquo;
+                </div>
+
+                <div class="row g-2 mt-3">
+                  <div class="col-6">
+                    <a
+                      href="{% url 'artisan_public_profile' follow.artisan.id %}"
+                      class="btn-seller-row-action w-100"
+                    >
+                      Message Studio
+                    </a>
+                  </div>
+                  <div class="col-6">
+                    <form method="POST" action="{% url 'artisan_toggle_follow' follow.artisan.id %}">
+                      {% csrf_token %}
+                      <input type="hidden" name="next" value="following" />
+                      <button type="submit" class="btn-following-toggle w-100">
+                        &#10003; Following
+                      </button>
+                    </form>
+                  </div>
+                </div>
+              </div>
+            </article>
+          </div>
+          {% endfor %}
+        </div>
+        {% else %}
+        <div class="pub-empty-listings">
+          <h4 class="collection-empty-heading">Not following any studios yet.</h4>
+          <p class="mb-3">
+            Visit an artisan's studio profile and click <strong>+ Follow Studio</strong>
+            to keep their latest releases close at hand.
+          </p>
+          <a href="{% url 'home' %}#artisans" class="btn-seller-primary">
+            Explore Artisans
+          </a>
+        </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</section>
+
+{% endblock %}

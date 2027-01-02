@@ -1,0 +1,522 @@
+<!-- Product Detail Modal (Redesigned) -->
+<div
+  class="modal fade product-detail-modal"
+  id="productDetailModal"
+  tabindex="-1"
+  aria-labelledby="pdModalTitle"
+  aria-hidden="true"
+>
+  <div class="modal-dialog modal-dialog-centered modal-xl pdx-dialog">
+    <div class="modal-content pdx-content">
+      <div class="row g-0 align-items-stretch">
+        <!-- Left Gallery Panel -->
+        <div class="col-lg-7 pdx-gallery-col">
+          <div class="pdx-main-media">
+            <img id="pdModalImage" src="" alt="" class="pdx-main-img d-none" />
+            <div id="pdModalPlaceholder" class="pdx-placeholder" aria-hidden="true">
+              <svg width="78" height="78" viewBox="0 0 24 24" fill="none" stroke="#8c8178" stroke-width="1" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3" y="4" width="18" height="16" rx="2.5" />
+                <circle cx="9" cy="9.5" r="1.6" />
+                <path d="m21 16.5-5-5-6 6-3-3-4 4" />
+              </svg>
+            </div>
+
+            <!-- Top-left Gallery Pills -->
+            <div class="pdx-media-badges d-none" id="pdxMediaBadges">
+              <span class="pdx-primary-pill" id="pdxPrimaryBadge">&#9733; Primary Photo</span>
+              <span class="pdx-counter-pill" id="pdxCounterPill">1 / 1</span>
+            </div>
+
+            <!-- Bottom Caption Bar (shown when multiple images) -->
+            <div class="pdx-caption-bar d-none" id="pdxCaptionBar">
+              <span id="pdxCaptionText">Primary Cover &middot; Natural studio daylight</span>
+              <span class="pdx-keys-hint">Use &larr; &rarr; keys</span>
+            </div>
+          </div>
+
+          <!-- Thumbnail Strip -->
+          <div class="pdx-thumbs d-none" id="pdxThumbs" role="listbox" aria-label="Product photos"></div>
+        </div>
+
+        <!-- Right Details Panel -->
+        <div class="col-lg-5 pdx-details-col">
+          <!-- Top Utility Row -->
+          <div class="pdx-top-row">
+            <div class="d-flex align-items-center gap-2 flex-wrap">
+              <span class="pdx-pill" id="pdModalCategory"></span>
+              <span class="pdx-pill pdx-pill-verified">&bull; VERIFIED STUDIO</span>
+            </div>
+
+            <div class="d-flex align-items-center gap-2 flex-shrink-0">
+              {% if is_buyer_mode %}
+              <form method="POST" action="" id="pdModalWishlistForm" class="d-inline">
+                {% csrf_token %}
+                <input type="hidden" name="next" value="{{ next_url|default:request.get_full_path }}" />
+                <button
+                  type="submit"
+                  id="pdModalWishlistBtn"
+                  class="pdx-icon-btn"
+                  title="Add to Wishlist"
+                  aria-label="Add to Wishlist"
+                >
+                  <svg id="pdxHeartIcon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M20.4 4.8a5.2 5.2 0 0 0-7.4 0L12 5.8l-1-1a5.2 5.2 0 0 0-7.4 7.4l1 1L12 20.6l7.4-7.4 1-1a5.2 5.2 0 0 0 0-7.4Z" />
+                  </svg>
+                </button>
+              </form>
+              {% else %}
+              <a
+                href="{% url 'login' %}"
+                class="pdx-icon-btn"
+                title="Sign in to save to Wishlist"
+                aria-label="Sign in to save to Wishlist"
+              >
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M20.4 4.8a5.2 5.2 0 0 0-7.4 0L12 5.8l-1-1a5.2 5.2 0 0 0-7.4 7.4l1 1L12 20.6l7.4-7.4 1-1a5.2 5.2 0 0 0 0-7.4Z" />
+                </svg>
+              </a>
+              {% endif %}
+
+              <button
+                type="button"
+                id="pdxShareBtn"
+                class="pdx-icon-btn"
+                title="Copy product link"
+                aria-label="Copy product link"
+              >
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <circle cx="18" cy="5" r="3" />
+                  <circle cx="6" cy="12" r="3" />
+                  <circle cx="18" cy="19" r="3" />
+                  <line x1="8.6" y1="13.5" x2="15.4" y2="17.5" />
+                  <line x1="15.4" y1="6.5" x2="8.6" y2="10.5" />
+                </svg>
+              </button>
+
+              <button
+                type="button"
+                class="pdx-icon-btn pdx-close-btn"
+                data-bs-dismiss="modal"
+                aria-label="Close"
+              >
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M18 6 6 18" />
+                  <path d="m6 6 12 12" />
+                </svg>
+              </button>
+            </div>
+          </div>
+
+          <!-- Title & Byline -->
+          <h2 class="pdx-title" id="pdModalTitle"></h2>
+          <p class="pdx-byline">
+            Handcrafted by
+            <a href="#" id="pdModalStudioLink" class="pdx-studio-link"></a>
+            &middot; <span id="pdModalArtisan"></span> (<span id="pdModalLocation"></span>)
+          </p>
+
+          <!-- Price & Stock Row -->
+          <div class="pdx-price-row">
+            <div class="d-flex align-items-baseline gap-2">
+              <span class="pdx-price" id="pdModalPrice"></span>
+              <span class="pdx-currency">INR</span>
+            </div>
+            <span class="pdx-stock-pill" id="pdModalAvailability"></span>
+          </div>
+
+          <!-- Craft Specifications Card -->
+          <div class="pdx-specs-card">
+            <div class="pdx-card-eyebrow">CRAFT SPECIFICATIONS</div>
+            <div class="pdx-spec-row" id="pdxMaterialsRow">
+              <span class="pdx-spec-label">Materials &amp; Finish</span>
+              <span class="pdx-spec-value" id="pdModalMaterials"></span>
+            </div>
+            <div class="pdx-spec-row" id="pdxDimensionsRow">
+              <span class="pdx-spec-label">Dimensions</span>
+              <span class="pdx-spec-value" id="pdModalDimensions"></span>
+            </div>
+            <div class="pdx-spec-row">
+              <span class="pdx-spec-label">Studio Dispatch</span>
+              <span class="pdx-spec-value" id="pdModalDispatch">3&ndash;5 business days</span>
+            </div>
+            <div class="pdx-spec-row">
+              <span class="pdx-spec-label">Provenance</span>
+              <span class="pdx-spec-value">Signed &amp; shipped by maker</span>
+            </div>
+          </div>
+
+          <!-- Maker's Note & Care -->
+          <div class="pdx-note-box">
+            <div class="pdx-note-eyebrow">MAKER'S NOTE &amp; CARE</div>
+            <p class="pdx-note-text mb-0" id="pdModalDescription"></p>
+          </div>
+
+          <!-- Purchase Controls -->
+          <div class="pdx-purchase-wrap mt-auto">
+            {% if is_buyer_mode %}
+            <form method="POST" action="" id="pdModalCartForm" class="pdx-purchase-row">
+              {% csrf_token %}
+              <input type="hidden" name="quantity" id="pdxQtyInput" value="1" />
+              <input type="hidden" name="next" value="{{ next_url|default:request.get_full_path }}" />
+
+              <div class="pdx-qty-stepper" aria-label="Quantity">
+                <button type="button" class="pdx-qty-btn" id="pdxQtyDec" aria-label="Decrease quantity">&minus;</button>
+                <span class="pdx-qty-val" id="pdxQtyVal">1</span>
+                <button type="button" class="pdx-qty-btn" id="pdxQtyInc" aria-label="Increase quantity">+</button>
+              </div>
+
+              <button type="submit" id="pdModalCartBtn" class="pdx-cta-btn flex-grow-1">
+                Add to Cart
+              </button>
+            </form>
+            <div class="pdx-foot-meta">
+              <span>Direct from verified independent studio</span>
+              <span>Eco-insured</span>
+            </div>
+            {% else %}
+            <div class="pdx-purchase-row">
+              <div class="pdx-qty-stepper" aria-hidden="true">
+                <button type="button" class="pdx-qty-btn" disabled>&minus;</button>
+                <span class="pdx-qty-val">1</span>
+                <button type="button" class="pdx-qty-btn" disabled>+</button>
+              </div>
+              <a href="{% url 'login' %}" class="pdx-cta-btn flex-grow-1" id="pdxGuestCta">
+                Add to Cart
+              </a>
+            </div>
+            <div class="pdx-foot-meta">
+              <span>Free buyer sign-in required at purchase</span>
+              <span>Eco-insured</span>
+            </div>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Subtle share toast -->
+<div class="collection-toast" id="collectionToast" role="status" aria-live="polite">
+  Link copied to clipboard
+</div>
+
+<script>
+  (function () {
+    const toastEl = document.getElementById("collectionToast");
+    let toastTimer = null;
+
+    function showToast(text) {
+      if (!toastEl) return;
+      toastEl.textContent = text;
+      toastEl.classList.add("is-visible");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toastEl.classList.remove("is-visible");
+      }, 2200);
+    }
+
+    function copyShareUrl(relUrl) {
+      if (!relUrl) return;
+      const fullUrl = new URL(relUrl, window.location.origin).href;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard
+          .writeText(fullUrl)
+          .then(() => showToast("Product link copied!"))
+          .catch(() => showToast("Copy failed"));
+      } else {
+        const temp = document.createElement("textarea");
+        temp.value = fullUrl;
+        document.body.appendChild(temp);
+        temp.select();
+        try {
+          document.execCommand("copy");
+          showToast("Product link copied!");
+        } finally {
+          document.body.removeChild(temp);
+        }
+      }
+    }
+
+    // Prevent quick-action strip clicks from opening the modal
+    document.querySelectorAll(".collection-quick-actions").forEach((strip) => {
+      strip.addEventListener("click", (e) => e.stopPropagation());
+    });
+
+    // Card share buttons
+    document.querySelectorAll(".js-share-product").forEach((btn) => {
+      btn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        copyShareUrl(btn.getAttribute("data-share-url") || "");
+      });
+    });
+
+    const modalEl = document.getElementById("productDetailModal");
+    if (!modalEl || typeof bootstrap === "undefined") return;
+    const modal = bootstrap.Modal.getOrCreateInstance(modalEl);
+
+    const imgEl = document.getElementById("pdModalImage");
+    const placeholderEl = document.getElementById("pdModalPlaceholder");
+    const mediaBadges = document.getElementById("pdxMediaBadges");
+    const primaryBadge = document.getElementById("pdxPrimaryBadge");
+    const counterPill = document.getElementById("pdxCounterPill");
+    const captionBar = document.getElementById("pdxCaptionBar");
+    const captionText = document.getElementById("pdxCaptionText");
+    const thumbsWrap = document.getElementById("pdxThumbs");
+
+    const categoryEl = document.getElementById("pdModalCategory");
+    const titleEl = document.getElementById("pdModalTitle");
+    const studioLinkEl = document.getElementById("pdModalStudioLink");
+    const artisanEl = document.getElementById("pdModalArtisan");
+    const locationEl = document.getElementById("pdModalLocation");
+    const priceEl = document.getElementById("pdModalPrice");
+    const availEl = document.getElementById("pdModalAvailability");
+    const materialsRow = document.getElementById("pdxMaterialsRow");
+    const materialsEl = document.getElementById("pdModalMaterials");
+    const dimensionsRow = document.getElementById("pdxDimensionsRow");
+    const dimensionsEl = document.getElementById("pdModalDimensions");
+    const dispatchEl = document.getElementById("pdModalDispatch");
+    const descEl = document.getElementById("pdModalDescription");
+
+    const shareBtn = document.getElementById("pdxShareBtn");
+    const cartForm = document.getElementById("pdModalCartForm");
+    const cartBtn = document.getElementById("pdModalCartBtn");
+    const guestCta = document.getElementById("pdxGuestCta");
+    const qtyInput = document.getElementById("pdxQtyInput");
+    const qtyVal = document.getElementById("pdxQtyVal");
+    const qtyDec = document.getElementById("pdxQtyDec");
+    const qtyInc = document.getElementById("pdxQtyInc");
+    const wishlistForm = document.getElementById("pdModalWishlistForm");
+    const wishlistBtn = document.getElementById("pdModalWishlistBtn");
+    const heartIcon = document.getElementById("pdxHeartIcon");
+
+    let gallery = [];
+    let activeIdx = 0;
+    let currentDetailUrl = "";
+    let currentStock = 0;
+    let currentUnitPrice = 0;
+    let currentQty = 1;
+    let currentName = "";
+
+    function updateQtyUi() {
+      if (qtyVal) qtyVal.textContent = String(currentQty);
+      if (qtyInput) qtyInput.value = String(currentQty);
+      if (qtyDec) qtyDec.disabled = currentStock <= 0 || currentQty <= 1;
+      if (qtyInc) qtyInc.disabled = currentStock <= 0 || currentQty >= currentStock;
+      const total = currentUnitPrice * currentQty;
+      const formatted = Number.isFinite(total) ? "₹" + Math.round(total).toLocaleString("en-IN") : "";
+      if (cartBtn) {
+        if (currentStock > 0) {
+          cartBtn.disabled = false;
+          cartBtn.textContent = formatted ? "Add to Cart — " + formatted : "Add to Cart";
+        } else {
+          cartBtn.disabled = true;
+          cartBtn.textContent = "Out of Stock";
+        }
+      }
+      if (guestCta) {
+        guestCta.textContent = formatted ? "Add to Cart — " + formatted : "Add to Cart";
+      }
+    }
+
+    function renderGallery() {
+      if (!gallery.length) {
+        imgEl.src = "";
+        imgEl.alt = "";
+        imgEl.classList.add("d-none");
+        placeholderEl.classList.remove("d-none");
+        mediaBadges.classList.add("d-none");
+        captionBar.classList.add("d-none");
+        thumbsWrap.classList.add("d-none");
+        thumbsWrap.innerHTML = "";
+        return;
+      }
+
+      if (activeIdx < 0) activeIdx = gallery.length - 1;
+      if (activeIdx >= gallery.length) activeIdx = 0;
+      const current = gallery[activeIdx];
+
+      imgEl.src = current.url;
+      imgEl.alt = currentName;
+      imgEl.classList.remove("d-none");
+      placeholderEl.classList.add("d-none");
+
+      mediaBadges.classList.remove("d-none");
+      primaryBadge.classList.toggle("d-none", !current.is_primary);
+      counterPill.textContent = `${activeIdx + 1} / ${gallery.length}`;
+
+      if (gallery.length > 1) {
+        captionBar.classList.remove("d-none");
+        captionText.textContent = current.is_primary
+          ? "Primary Cover · Natural studio daylight"
+          : `Studio photo ${activeIdx + 1} of ${gallery.length}`;
+
+        thumbsWrap.classList.remove("d-none");
+        thumbsWrap.innerHTML = "";
+        gallery.forEach((g, idx) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "pdx-thumb" + (idx === activeIdx ? " is-active" : "");
+          btn.setAttribute("aria-label", `View photo ${idx + 1}`);
+          const ti = document.createElement("img");
+          ti.src = g.url;
+          ti.alt = "";
+          btn.appendChild(ti);
+          if (g.is_primary) {
+            const dot = document.createElement("span");
+            dot.className = "pdx-thumb-star";
+            dot.innerHTML = "&#9733;";
+            btn.appendChild(dot);
+          }
+          btn.addEventListener("click", () => {
+            activeIdx = idx;
+            renderGallery();
+          });
+          thumbsWrap.appendChild(btn);
+        });
+      } else {
+        captionBar.classList.add("d-none");
+        thumbsWrap.classList.add("d-none");
+        thumbsWrap.innerHTML = "";
+      }
+    }
+
+    if (shareBtn) {
+      shareBtn.addEventListener("click", () => copyShareUrl(currentDetailUrl));
+    }
+
+    if (qtyDec) {
+      qtyDec.addEventListener("click", () => {
+        if (currentQty > 1) {
+          currentQty -= 1;
+          updateQtyUi();
+        }
+      });
+    }
+
+    if (qtyInc) {
+      qtyInc.addEventListener("click", () => {
+        if (currentQty < currentStock) {
+          currentQty += 1;
+          updateQtyUi();
+        }
+      });
+    }
+
+    document.addEventListener("keydown", (e) => {
+      if (!modalEl.classList.contains("show") || gallery.length <= 1) return;
+      if (e.key === "ArrowRight") {
+        activeIdx = (activeIdx + 1) % gallery.length;
+        renderGallery();
+      } else if (e.key === "ArrowLeft") {
+        activeIdx = (activeIdx - 1 + gallery.length) % gallery.length;
+        renderGallery();
+      }
+    });
+
+    function openProductModal(card) {
+      currentName = card.getAttribute("data-name") || "";
+      const category = card.getAttribute("data-category") || "";
+      const priceRaw = card.getAttribute("data-price") || "0";
+      const artisan = card.getAttribute("data-artisan") || "";
+      const studio = card.getAttribute("data-studio") || artisan;
+      const studioUrl = card.getAttribute("data-studio-url") || "#";
+      const location = card.getAttribute("data-location") || "";
+      currentStock = parseInt(card.getAttribute("data-stock") || "0", 10);
+      currentUnitPrice = parseFloat(priceRaw) || 0;
+      currentQty = 1;
+      const materials = (card.getAttribute("data-materials") || "").trim();
+      const dimensions = (card.getAttribute("data-dimensions") || "").trim();
+      const dispatch = (card.getAttribute("data-dispatch") || "3–5 business days").trim();
+      const careNotes = (card.getAttribute("data-care-notes") || "").trim();
+      const description = (card.getAttribute("data-description") || "").trim();
+      const fallbackImg = card.getAttribute("data-image") || "";
+      const galleryRaw = card.getAttribute("data-gallery") || "";
+      currentDetailUrl = card.getAttribute("data-detail-url") || "";
+      const cartUrl = card.getAttribute("data-cart-url") || "";
+      const wishlistUrl = card.getAttribute("data-wishlist-url") || "";
+      const wishlisted = card.getAttribute("data-wishlisted") === "true";
+
+      gallery = [];
+      if (galleryRaw) {
+        try {
+          const parsed = JSON.parse(galleryRaw);
+          if (Array.isArray(parsed)) gallery = parsed;
+        } catch (err) {
+          gallery = [];
+        }
+      }
+      if (!gallery.length && fallbackImg) {
+        gallery = [{ url: fallbackImg, is_primary: true }];
+      }
+      activeIdx = Math.max(0, gallery.findIndex((g) => g.is_primary));
+      renderGallery();
+
+      categoryEl.textContent = category;
+      titleEl.textContent = currentName;
+      studioLinkEl.textContent = studio;
+      studioLinkEl.setAttribute("href", studioUrl);
+      artisanEl.textContent = artisan;
+      locationEl.textContent = location;
+      priceEl.textContent = "₹" + Math.round(currentUnitPrice).toLocaleString("en-IN");
+
+      if (currentStock > 0) {
+        availEl.textContent = `${currentStock} available in studio`;
+        availEl.classList.remove("is-out");
+      } else {
+        availEl.textContent = "Out of stock";
+        availEl.classList.add("is-out");
+      }
+
+      if (materials) {
+        materialsEl.textContent = materials;
+        materialsRow.classList.remove("d-none");
+      } else {
+        materialsRow.classList.add("d-none");
+      }
+
+      if (dimensions) {
+        dimensionsEl.textContent = dimensions;
+        dimensionsRow.classList.remove("d-none");
+      } else {
+        dimensionsRow.classList.add("d-none");
+      }
+
+      dispatchEl.textContent = dispatch;
+      descEl.textContent = careNotes || description || "Handcrafted in small batches by a verified independent studio.";
+
+      if (cartForm) cartForm.setAttribute("action", cartUrl);
+      updateQtyUi();
+
+      if (wishlistForm && wishlistBtn && heartIcon) {
+        wishlistForm.setAttribute("action", wishlistUrl);
+        wishlistBtn.classList.toggle("is-wishlisted", wishlisted);
+        wishlistBtn.setAttribute("title", wishlisted ? "In Wishlist" : "Add to Wishlist");
+        wishlistBtn.setAttribute("aria-label", wishlisted ? "In Wishlist" : "Add to Wishlist");
+        heartIcon.setAttribute("fill", wishlisted ? "#b85d3b" : "none");
+        heartIcon.setAttribute("stroke", wishlisted ? "#b85d3b" : "currentColor");
+      }
+
+      modal.show();
+    }
+
+    document.querySelectorAll(".js-product-modal-trigger").forEach((card) => {
+      card.addEventListener("click", (e) => {
+        const interactive = e.target.closest("a, button, form, input, select");
+        if (interactive && !interactive.classList.contains("js-open-product-modal")) {
+          return;
+        }
+        e.preventDefault();
+        openProductModal(card);
+      });
+
+      card.addEventListener("keydown", (e) => {
+        if (e.target !== card) return;
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          openProductModal(card);
+        }
+      });
+    });
+  })();
+</script>
